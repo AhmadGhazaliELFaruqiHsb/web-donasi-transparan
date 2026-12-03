@@ -1,0 +1,240 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Default pengembangan lokal (SQLite).
+// Untuk produksi PostgreSQL (Supabase/Neon), gunakan prisma/schema.postgresql.prisma
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Organization {
+  id                  String   @id @default(cuid())
+  slug                String   @unique
+  name                String
+  shortName           String
+  facultyOrLevel      String   @default("Tingkat Universitas")
+  officialEmail       String
+  socialMedia         String?
+  secretariatAddress  String
+  bankName            String
+  bankAccount         String
+  bankHolder          String
+  chairName           String
+  treasurerName       String
+  skDocumentUrl       String?  // Dokumen privat (hanya Super Admin)
+  isVerified          Boolean  @default(true)
+  isActive            Boolean  @default(true)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  users         User[]
+  campaigns     Campaign[]
+  registrations UkmRegistration[]
+}
+
+model UkmRegistration {
+  id                    String   @id @default(cuid())
+  registrationCode      String   @unique
+  ukmName               String
+  shortName             String
+  facultyOrLevel        String
+  officialEmail         String
+  socialMedia           String?
+  secretariatAddress    String
+  // Ketua UKM (AUDITOR / Checker)
+  chairName             String
+  chairNim              String
+  chairEmail            String
+  chairPhoneEnc         String
+  chairKtmUrl           String
+  // Bendahara UKM (TREASURER / Maker)
+  treasurerName         String
+  treasurerNim          String
+  treasurerEmail        String
+  treasurerPhoneEnc     String
+  treasurerKtmUrl       String
+  // Legalitas & Rekening Resmi UKM
+  skDocumentUrl         String
+  mandateLetterUrl      String?
+  bankName              String
+  bankAccount           String
+  bankHolder            String
+  bankBookUrl           String
+  // Status Verifikasi Super Admin
+  status                String   @default("PENDING_REVIEW") // PENDING_REVIEW | APPROVED | REJECTED
+  rejectionReason       String?
+  reviewedById          String?
+  reviewedAt            DateTime?
+  approvedOrgId         String?
+  approvedOrg           Organization? @relation(fields: [approvedOrgId], references: [id])
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([status])
+}
+
+model User {
+  id             String        @id @default(cuid())
+  name           String
+  email          String        @unique
+  nim            String?
+  passwordHash   String
+  role           String        // TREASURER | AUDITOR | SUPER_ADMIN
+  organizationId String?       // Wajib untuk TREASURER & AUDITOR; null untuk SUPER_ADMIN
+  organization   Organization? @relation(fields: [organizationId], references: [id])
+  mfaEnabled     Boolean       @default(true)
+  mfaSecretEnc   String
+  isActive       Boolean       @default(true)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sessions              Session[]
+  createdDonations      Donation[]     @relation("DonationCreator")
+  verifiedDonations     Donation[]     @relation("DonationVerifier")
+  approvedDonations     Donation[]     @relation("DonationApprover")
+  createdDisbursements  Disbursement[] @relation("DisbursementCreator")
+  approvedDisbursements Disbursement[] @relation("DisbursementApprover")
+  auditLogs             AuditLog[]
+
+  @@index([organizationId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Campaign {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id])
+  slug           String       @unique
+  title          String
+  category       String       // Bencana Alam | Beasiswa Mahasiswa | Sosial & Kesehatan | Pendidikan
+  summary        String
+  description    String
+  targetAmount   BigInt
+  status         String       @default("ACTIVE") // ACTIVE | COMPLETED | PAUSED
+  location       String       @default("Kampus & Sekitarnya")
+  startDate      DateTime     @default(now())
+  endDate        DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  donations     Donation[]
+  disbursements Disbursement[]
+  ledgerEntries LedgerEntry[]
+
+  @@index([organizationId])
+}
+
+model Donation {
+  id               String   @id @default(cuid())
+  campaignId       String
+  campaign         Campaign @relation(fields: [campaignId], references: [id])
+  referenceCode    String   @unique
+  donorDisplayName String
+  isAnonymous      Boolean  @default(false)
+  donorContactEnc  String?
+  message          String?
+  amount           BigInt
+  channel          String   // GATEWAY | MANUAL_TRANSFER | OFFLINE_CASH
+  paymentMethod    String   // QRIS | VA_BSI | VA_BCA | EWALLET | TRANSFER_MANUAL | TUNAI_OFFLINE
+  gatewayOrderId   String?  @unique
+  gatewayStatus    String?
+  proofUrl         String?
+  status           String   // PENDING_PAYMENT | PENDING_VERIFICATION | VERIFIED_STAGE_1 | APPROVED | REJECTED
+  rejectionReason  String?
+  createdById      String?
+  createdBy        User?    @relation("DonationCreator", fields: [createdById], references: [id])
+  verifiedById     String?
+  verifiedBy       User?    @relation("DonationVerifier", fields: [verifiedById], references: [id])
+  approvedById     String?
+  approvedBy       User?    @relation("DonationApprover", fields: [approvedById], references: [id])
+  paidAt           DateTime?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([status])
+  @@index([channel])
+}
+
+model Disbursement {
+  id               String   @id @default(cuid())
+  campaignId       String
+  campaign         Campaign @relation(fields: [campaignId], references: [id])
+  referenceCode    String   @unique
+  category         String
+  recipientName    String
+  description      String
+  amount           BigInt
+  receiptUrl       String?
+  transferProofUrl String?
+  docPhotoUrl      String?
+  status           String   @default("PENDING_APPROVAL")
+  rejectionReason  String?
+  createdById      String
+  createdBy        User     @relation("DisbursementCreator", fields: [createdById], references: [id])
+  approvedById     String?
+  approvedBy       User?    @relation("DisbursementApprover", fields: [approvedById], references: [id])
+  disbursedAt      DateTime @default(now())
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([campaignId])
+  @@index([status])
+}
+
+model LedgerEntry {
+  seqId                Int      @id @default(autoincrement())
+  campaignId           String
+  campaign             Campaign @relation(fields: [campaignId], references: [id])
+  entryType            String   // IN | OUT | ADJUSTMENT
+  refType              String   // DONATION | DISBURSEMENT | CORRECTION
+  refId                String
+  referenceCode        String
+  title                String
+  actorDisplay         String
+  channelOrCategory    String
+  amount               BigInt
+  balanceAfter         BigInt
+  campaignBalanceAfter BigInt
+  proofUrl             String?
+  secondaryProofUrl    String?
+  prevHash             String
+  entryHash            String   @unique
+  recordedAt           DateTime @default(now())
+
+  @@index([campaignId])
+  @@index([entryType])
+  @@index([recordedAt])
+}
+
+model AuditLog {
+  id           Int      @id @default(autoincrement())
+  actorId      String?
+  actor        User?    @relation(fields: [actorId], references: [id])
+  actorName    String
+  actorRole    String
+  action       String
+  entityType   String
+  entityId     String
+  ipAddress    String?
+  metadataJson String?
+  createdAt    DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([action])
+}
