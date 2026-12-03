@@ -67,4 +67,8 @@ Buka `http://localhost:3000`. Untuk menjalankan 17 uji keamanan otomatis:
 npm run test:security
 ```
 
-Panduan migrasi ke **PostgreSQL Cloud (Supabase/Neon)**, **Supabase Storage**, **Midtrans Live**, dan **Cloudflare WAF** tersedia di [docs/DEPLOYMENT_SECURITY.md](docs/DEPLOYMENT_SECURITY.md).
+## Dokumentasi Terstruktur
+
+- [Alur Kerja End-to-End & Daftar Fitur Lengkap](docs/ALUR_KERJA_DAN_FITUR.md)
+- [Peta Struktur Folder & Arsitektur Kode](docs/STRUKTUR_PROYEK.md)
+- [Panduan Deploy Produksi (PostgreSQL, Supabase Storage, Midtrans Live & Cloudflare WAF)](docs/DEPLOYMENT_SECURITY.md)
