@@ -64,22 +64,22 @@ export function UkmRegistrationForm() {
 
         <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm">
           <p className="text-xs text-slate-500">Kode Registrasi UKM Anda</p>
-          <p className="mt-1 font-mono text-lg font-extrabold text-teal-800">
+          <p className="mt-1 font-mono text-lg font-extrabold text-blue-700">
             {result.registrationCode}
           </p>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
-            Super Admin akan mencocokkan SK Kepengurusan, KTM Ketua &amp;
-            Bendahara, serta Buku Tabungan rekening resmi UKM. Setelah
-            disetujui, akun <strong>Ketua (Checker)</strong> dan{" "}
-            <strong>Bendahara (Maker)</strong> beserta QR 2FA masing-masing akan
-            diserahkan terpisah.
+            Pengelola platform akan memeriksa surat pengesahan organisasi, kartu
+            identitas Ketua &amp; Bendahara, serta buku tabungan rekening resmi
+            UKM. Setelah disetujui, akses panel untuk{" "}
+            <strong>Ketua Organisasi</strong> dan <strong>Bendahara</strong>{" "}
+            akan dikirimkan secara terpisah.
           </p>
         </div>
 
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             href="/"
-            className="rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
+            className="rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
           >
             Kembali ke Beranda
           </Link>
@@ -115,7 +115,7 @@ export function UkmRegistrationForm() {
       {/* Bagian 1: Identitas UKM */}
       <section>
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <Building2 className="h-5 w-5 text-teal-700" />
+          <Building2 className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
             1. Identitas Resmi UKM / Organisasi Kampus
           </h2>
@@ -193,7 +193,7 @@ export function UkmRegistrationForm() {
       {/* Bagian 2: Bukti Legalitas SK */}
       <section>
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <FileCheck2 className="h-5 w-5 text-teal-700" />
+          <FileCheck2 className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
             2. Dokumen Legalitas Kepengurusan (Disimpan Privat)
           </h2>
@@ -231,26 +231,25 @@ export function UkmRegistrationForm() {
         </div>
       </section>
 
-      {/* Bagian 3: Validasi 2 Pengurus Terpisah (Maker & Checker) */}
+      {/* Bagian 3: Validasi 2 Pengurus Terpisah */}
       <section>
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <UserCheck className="h-5 w-5 text-teal-700" />
+          <UserCheck className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
-            3. Identitas Ketua (Checker) &amp; Bendahara (Maker) — Wajib 2 Orang
-            Berbeda
+            3. Identitas Ketua &amp; Bendahara — Wajib 2 Orang Berbeda
           </h2>
         </div>
-        <p className="mt-2 rounded-xl bg-teal-50 p-3 text-xs text-teal-900">
-          Sistem menolak otomatis jika NIM, Email, atau Nomor WhatsApp Ketua dan
-          Bendahara sama. Foto KTM disimpan privat (tidak pernah tampil ke
-          publik).
+        <p className="mt-2 rounded-xl bg-blue-50 p-3 text-xs text-blue-900">
+          Untuk pengawasan bersama, NIM, email, dan nomor WhatsApp Ketua serta
+          Bendahara wajib berbeda. Foto kartu identitas disimpan privat dan tidak
+          pernah tampil ke publik.
         </p>
 
         <div className="mt-4 grid gap-6 md:grid-cols-2">
           {/* Ketua */}
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
-            <h3 className="text-xs font-extrabold uppercase tracking-wider text-teal-800">
-              A. Akun Ketua UKM (Role: AUDITOR / Checker)
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-800">
+              A. Akun Ketua Organisasi (Penyetuju Pengeluaran)
             </h3>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
@@ -312,7 +311,7 @@ export function UkmRegistrationForm() {
           {/* Bendahara */}
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-              B. Akun Bendahara UKM (Role: TREASURER / Maker)
+              B. Akun Bendahara Organisasi (Pencatat Dana)
             </h3>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
@@ -376,7 +375,7 @@ export function UkmRegistrationForm() {
       {/* Bagian 4: Rekening Resmi UKM */}
       <section>
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-          <Landmark className="h-5 w-5 text-teal-700" />
+          <Landmark className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
             4. Validasi Rekening Resmi UKM
           </h2>
@@ -445,7 +444,7 @@ export function UkmRegistrationForm() {
         <button
           type="submit"
           disabled={submitting}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-teal-800 disabled:opacity-60 sm:w-auto"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm hover:bg-blue-700 disabled:opacity-60 sm:w-auto"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           Kirim Pengajuan Verifikasi UKM

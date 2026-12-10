@@ -96,8 +96,8 @@ export function CampaignBanner({
             <Icon className="h-3.5 w-3.5" />
             {category}
           </span>
-          <span className="rounded-full bg-black/25 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-white/90">
-            Audit SHA-256
+          <span className="rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-semibold tracking-wide text-white backdrop-blur-xs">
+            Terverifikasi Resmi
           </span>
         </div>
 

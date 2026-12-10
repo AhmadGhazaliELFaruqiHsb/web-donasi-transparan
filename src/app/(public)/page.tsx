@@ -1,294 +1,354 @@
 import Link from "next/link";
 import {
-  ShieldCheck,
   ArrowRight,
-  Lock,
-  FileSearch,
-  CheckCircle2,
   ArrowDownLeft,
   ArrowUpRight,
+  CheckCircle2,
+  FileCheck2,
+  HeartHandshake,
+  ReceiptText,
+  Search,
   Wallet,
 } from "lucide-react";
 import {
   getPublicCampaignSummaries,
   getPublicLedger,
-  verifyLedgerIntegrity,
 } from "@/lib/db/ledger";
 import { CampaignCard } from "@/components/public/CampaignCard";
 import { formatDateTimeId, formatRupiah } from "@/lib/utils/format";
 
 export const dynamic = "force-dynamic";
 
+const HOW_IT_WORKS = [
+  {
+    step: "1",
+    icon: CheckCircle2,
+    title: "Pilih Program Resmi",
+    desc: "Setiap organisasi mahasiswa diverifikasi dokumen resminya sebelum bisa membuka galang dana.",
+  },
+  {
+    step: "2",
+    icon: Wallet,
+    title: "Donasi Mudah & Tercatat",
+    desc: "Bisa pakai QRIS, e-wallet, atau transfer bank. Dana masuk langsung muncul di daftar penerimaan.",
+  },
+  {
+    step: "3",
+    icon: ReceiptText,
+    title: "Setiap Pengeluaran Ada Notanya",
+    desc: "Penarikan dan penyaluran bantuan wajib disertai foto struk atau nota asli yang bisa dibuka publik.",
+  },
+  {
+    step: "4",
+    icon: FileCheck2,
+    title: "Laporan Bisa Diunduh Bebas",
+    desc: "Donatur bisa mengecek status donasinya kapan saja dan mengunduh laporan pertanggungjawaban resmi.",
+  },
+];
+
 export default async function HomePage() {
-  const [campaigns, ledger, integrity] = await Promise.all([
+  const [campaigns, ledger] = await Promise.all([
     getPublicCampaignSummaries(),
     getPublicLedger(),
-    verifyLedgerIntegrity(),
   ]);
 
-  const totalCollected = campaigns.reduce((acc, c) => acc + c.collectedAmount, 0);
-  const totalDisbursed = campaigns.reduce((acc, c) => acc + c.disbursedAmount, 0);
-  const totalBalance = totalCollected - totalDisbursed;
-  const recentLedger = ledger.slice(0, 6);
+  const totalCollected = campaigns.reduce((s, c) => s + c.collectedAmount, 0);
+  const totalDisbursed = campaigns.reduce((s, c) => s + c.disbursedAmount, 0);
+  const totalAvailable = campaigns.reduce((s, c) => s + c.availableBalance, 0);
+  const totalDonors = campaigns.reduce((s, c) => s + c.donorCount, 0);
+  const disbursedPct =
+    totalCollected > 0
+      ? Math.min(100, Math.round((totalDisbursed / totalCollected) * 100))
+      : 0;
+
+  const recentEntries = ledger.slice(-6).reverse();
 
   return (
     <div>
-      {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-12 lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/40 bg-teal-500/15 px-3.5 py-1.5 text-xs font-semibold text-teal-200">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
-                {integrity.valid
-                  ? `Buku Kas Terverifikasi SHA-256 (${integrity.totalEntries} Entri Utuh)`
-                  : "Audit Integritas Diperlukan"}
-              </div>
-              <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-tight">
-                Transparansi Penuh Setiap Rupiah Donasi Kampus &amp; Masyarakat
-              </h1>
-              <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-300">
-                Pantau aliran dana masuk dan keluar secara langsung. Setiap
-                donasi via QRIS/VA, transfer manual, hingga kotak donasi fisik
-                dan bukti nota penyaluran tercatat terbuka di buku kas
-                anti-manipulasi dengan standar keamanan internasional.
-              </p>
+      {/* Hero Editorial Terang ala Open Collective */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
+        <div className="pointer-events-none absolute -top-24 right-0 h-80 w-80 rounded-full bg-blue-50/90 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 left-0 h-72 w-72 rounded-full bg-emerald-50/80 blur-3xl" />
 
-              <div className="mt-7 flex flex-wrap gap-3">
-                <a
-                  href="#program-donasi"
-                  className="inline-flex items-center gap-2 rounded-xl bg-teal-500 px-5 py-3 text-sm font-bold text-slate-950 shadow-sm transition hover:bg-teal-400"
-                >
-                  Pilih Program Donasi <ArrowRight className="h-4 w-4" />
-                </a>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-1.5 text-xs font-semibold text-blue-700">
+              <HeartHandshake className="h-4 w-4" />
+              Wadah Gotong Royong Kampus — Terbuka untuk Semua
+            </span>
+
+            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.12]">
+              Bantu Sesama dengan Tenang,{" "}
+              <span className="text-blue-600">Pantau Setiap Rupiahnya</span>
+            </h1>
+
+            <p className="mt-4 max-w-2xl text-base leading-relaxed text-slate-600">
+              Platform donasi bersama untuk organisasi mahasiswa dan masyarakat.
+              Semua uang yang masuk, saldo tersisa, dan bukti nota penyaluran
+              bantuan ditampilkan apa adanya agar amanah tetap terjaga.
+            </p>
+
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <a
+                href="#program"
+                className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
+              >
+                Pilih Program Donasi
+                <ArrowRight className="h-4 w-4" />
+              </a>
+              <Link
+                href="/transparansi"
+                className="inline-flex items-center gap-2 rounded-full border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Lihat Laporan Dana
+              </Link>
+              <Link
+                href="/cek-donasi"
+                className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:text-blue-700"
+              >
+                <Search className="h-4 w-4" />
+                Cek Donasi Saya
+              </Link>
+            </div>
+          </div>
+
+          {/* Collective Budget Summary Card */}
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-[0_12px_32px_-8px_rgba(15,23,42,0.08)]">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div>
+                  <p className="text-xs font-semibold text-slate-500">
+                    Catatan Dana Bersama
+                  </p>
+                  <p className="text-sm font-bold text-slate-900">
+                    Ringkasan Seluruh Program
+                  </p>
+                </div>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-semibold text-emerald-700">
+                  <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                  Terbuka Real-Time
+                </span>
+              </div>
+
+              <div className="mt-5">
+                <p className="text-xs font-medium text-slate-500">
+                  Total Dana Terkumpul
+                </p>
+                <p className="tabular-nums mt-1 text-3xl font-extrabold tracking-tight text-slate-900">
+                  {formatRupiah(totalCollected)}
+                </p>
+              </div>
+
+              <div className="mt-4">
+                <div className="flex items-center justify-between text-[11px] font-medium text-slate-600">
+                  <span>Sudah Disalurkan ({disbursedPct}%)</span>
+                  <span>Saldo Tersedia ({100 - disbursedPct}%)</span>
+                </div>
+                <div className="mt-1.5 flex h-2.5 w-full overflow-hidden rounded-full bg-blue-100">
+                  <div
+                    className="h-full bg-emerald-500"
+                    style={{ width: `${disbursedPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                <div className="rounded-2xl border border-slate-100 bg-[#F7F8FA] p-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Telah Disalurkan
+                  </p>
+                  <p className="tabular-nums mt-1 text-sm font-extrabold text-emerald-700">
+                    {formatRupiah(totalDisbursed)}
+                  </p>
+                </div>
+                <div className="rounded-2xl border border-slate-100 bg-[#F7F8FA] p-3.5">
+                  <p className="text-[11px] font-medium text-slate-500">
+                    Saldo Saat Ini
+                  </p>
+                  <p className="tabular-nums mt-1 text-sm font-extrabold text-blue-700">
+                    {formatRupiah(totalAvailable)}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-500">
+                <span>
+                  <strong className="text-slate-800">{campaigns.length}</strong>{" "}
+                  Program Aktif
+                </span>
+                <span>
+                  <strong className="text-slate-800">{totalDonors}</strong>{" "}
+                  Partisipasi Donatur
+                </span>
                 <Link
                   href="/transparansi"
-                  className="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-800/70 px-5 py-3 text-sm font-semibold text-white transition hover:bg-slate-800"
+                  className="font-semibold text-blue-600 hover:underline"
                 >
-                  <FileSearch className="h-4 w-4 text-teal-300" />
-                  Buka Buku Kas Publik
+                  Rincian →
                 </Link>
               </div>
             </div>
-
-            {/* Live Financial Summary Card */}
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-md">
-                <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-teal-200">
-                  <span>Ringkasan Kas Real-Time</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-emerald-300">
-                    ● Live Audit
-                  </span>
-                </div>
-
-                <div className="mt-5 space-y-4">
-                  <div className="rounded-xl bg-slate-950/50 p-4">
-                    <div className="flex items-center justify-between text-xs text-slate-300">
-                      <span>Total Dana Masuk Terverifikasi</span>
-                      <ArrowDownLeft className="h-4 w-4 text-emerald-400" />
-                    </div>
-                    <p className="tabular-nums mt-1 text-2xl font-extrabold text-emerald-300">
-                      {formatRupiah(totalCollected)}
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-slate-950/50 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-300">
-                        <span>Tersalurkan</span>
-                        <ArrowUpRight className="h-4 w-4 text-rose-400" />
-                      </div>
-                      <p className="tabular-nums mt-1 text-lg font-bold text-rose-300">
-                        {formatRupiah(totalDisbursed)}
-                      </p>
-                    </div>
-                    <div className="rounded-xl bg-slate-950/50 p-4">
-                      <div className="flex items-center justify-between text-xs text-slate-300">
-                        <span>Sisa Saldo</span>
-                        <Wallet className="h-4 w-4 text-sky-400" />
-                      </div>
-                      <p className="tabular-nums mt-1 text-lg font-bold text-white">
-                        {formatRupiah(totalBalance)}
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <p className="mt-4 text-[11px] leading-relaxed text-slate-300">
-                  Seluruh transaksi keluar telah melalui verifikasi 2 lapis
-                  (Bendahara &rarr; Auditor/Ketua) dan dilengkapi bukti nota.
-                </p>
-              </div>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Program Donasi Aktif */}
-      <section
-        id="program-donasi"
-        className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8"
-      >
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-          <div>
-            <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-              Program Resmi Kampus
-            </span>
-            <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
-              Program Donasi Aktif
-            </h2>
-          </div>
-          <Link
-            href="/transparansi"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-700 hover:text-teal-800"
-          >
-            Lihat laporan lengkap semua program <ArrowRight className="h-4 w-4" />
-          </Link>
-        </div>
-
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {campaigns.map((campaign) => (
-            <CampaignCard key={campaign.id} campaign={campaign} />
-          ))}
-        </div>
-      </section>
-
-      {/* Mutasi Terbaru Real-Time */}
-      <section className="border-y border-slate-200 bg-white py-14">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-                Buku Kas Terbuka
-              </span>
-              <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
-                Arus Dana Masuk &amp; Keluar Terbaru
-              </h2>
-              <p className="mt-1 text-sm text-slate-600">
-                Mahasiswa dan masyarakat dapat langsung memeriksa asal dana masuk
-                maupun tujuan penyaluran dana keluar.
-              </p>
-            </div>
-            <Link
-              href="/transparansi"
-              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              Audit Semua Mutasi &amp; Bukti <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="mt-6 overflow-hidden rounded-2xl border border-slate-200">
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-sm">
-                <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <tr>
-                    <th className="px-4 py-3">Waktu</th>
-                    <th className="px-4 py-3">Keterangan &amp; Program</th>
-                    <th className="px-4 py-3">Donatur / Penerima</th>
-                    <th className="px-4 py-3">Kanal / Kategori</th>
-                    <th className="px-4 py-3 text-right">Nominal</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 bg-white">
-                  {recentLedger.map((entry) => {
-                    const isOut = entry.entryType === "OUT";
-                    return (
-                      <tr key={entry.seqId} className="hover:bg-slate-50">
-                        <td className="whitespace-nowrap px-4 py-3 text-xs text-slate-600">
-                          {formatDateTimeId(entry.recordedAt)}
-                        </td>
-                        <td className="px-4 py-3">
-                          <div className="font-semibold text-slate-900">
-                            {entry.title}
-                          </div>
-                          <div className="text-xs text-slate-500">
-                            {entry.campaignTitle}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3 text-xs font-medium text-slate-700">
-                          {entry.actorDisplay}
-                        </td>
-                        <td className="whitespace-nowrap px-4 py-3">
-                          <span
-                            className={`inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
-                              isOut
-                                ? "bg-rose-50 text-rose-700"
-                                : "bg-emerald-50 text-emerald-700"
-                            }`}
-                          >
-                            {entry.channelOrCategory}
-                          </span>
-                        </td>
-                        <td
-                          className={`tabular-nums whitespace-nowrap px-4 py-3 text-right font-bold ${
-                            isOut ? "text-rose-700" : "text-emerald-700"
-                          }`}
-                        >
-                          {isOut ? "- " : "+ "}
-                          {formatRupiah(entry.amount)}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4 Pilar Keamanan Standar Internasional */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-            Keamanan Standar Internasional
-          </span>
-          <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
-            Dirancang Aman dari Manipulasi &amp; Serangan Siber
-          </h2>
-        </div>
-
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Lock,
-              title: "PCI-DSS & HMAC-SHA512",
-              desc: "Pembayaran diproses Payment Gateway resmi tanpa menyimpan data kartu. Webhook divalidasi signature kriptografi.",
-            },
-            {
-              icon: ShieldCheck,
-              title: "Hash-Chain Append-Only",
-              desc: "Setiap mutasi buku kas terhubung dengan hash SHA-256 entri sebelumnya. Perubahan diam-diam langsung terdeteksi.",
-            },
-            {
-              icon: CheckCircle2,
-              title: "Verifikasi Maker-Checker",
-              desc: "Bendahara tidak dapat menyetujui pencairan atau donasi manualnya sendiri; wajib diperiksa Auditor/Ketua dengan 2FA.",
-            },
-            {
-              icon: FileSearch,
-              title: "Privasi AES-256 & OWASP",
-              desc: "Kontak donatur dienkripsi AES-256-GCM, upload bukti divalidasi magic bytes, serta dilindungi CSP & rate limiting.",
-            },
-          ].map((item) => {
+      {/* Cara Kerja Donasi Terbuka */}
+      <section className="mx-auto max-w-7xl px-4 pt-12 sm:px-6 lg:px-8">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {HOW_IT_WORKS.map((item) => {
             const Icon = item.icon;
             return (
               <div
-                key={item.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                key={item.step}
+                className="oc-card flex flex-col p-5"
               >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-50 text-teal-700">
-                  <Icon className="h-5 w-5" />
+                <div className="flex items-center justify-between">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                  <span className="text-xs font-bold text-slate-300">
+                    0{item.step}
+                  </span>
                 </div>
-                <h3 className="mt-3.5 text-sm font-bold text-slate-900">
+                <h2 className="mt-3.5 text-sm font-bold text-slate-900">
                   {item.title}
-                </h3>
+                </h2>
                 <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
                   {item.desc}
                 </p>
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* Daftar Program Donasi */}
+      <section
+        id="program"
+        className="mx-auto max-w-7xl px-4 pt-14 sm:px-6 lg:px-8"
+      >
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-blue-600">
+              Program Kemanusiaan &amp; Sosial
+            </p>
+            <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              Pilih Program yang Ingin Anda Bantu
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Setiap program memiliki halaman transparansi, laporan pengeluaran,
+              dan kuitansi digital tersendiri.
+            </p>
+          </div>
+          <Link
+            href="/daftar-ukm"
+            className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            Daftarkan Organisasi Mahasiswa
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        {campaigns.length === 0 ? (
+          <div className="oc-card mt-8 p-12 text-center text-sm text-slate-500">
+            Belum ada program penggalangan dana aktif saat ini.
+          </div>
+        ) : (
+          <div className="mt-7 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {campaigns.map((c) => (
+              <CampaignCard key={c.id} campaign={c} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Aktivitas Kas Terbaru (Gaya Feed Open Collective) */}
+      <section className="mx-auto max-w-7xl px-4 pt-16 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              Catatan Keuangan Terbuka
+            </p>
+            <h2 className="mt-1 text-2xl font-extrabold text-slate-900">
+              Aktivitas Pemasukan &amp; Penyaluran Terbaru
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Donasi terbaru dan pengeluaran dana yang sudah disertai bukti nota.
+            </p>
+          </div>
+          <Link
+            href="/transparansi"
+            className="inline-flex items-center gap-1.5 rounded-full bg-slate-900 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-blue-600"
+          >
+            Buka Semua Catatan &amp; Bukti Nota
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="oc-card mt-6 divide-y divide-slate-100 overflow-hidden">
+          {recentEntries.length === 0 ? (
+            <div className="p-8 text-center text-sm text-slate-500">
+              Belum ada aktivitas dana tercatat.
+            </div>
+          ) : (
+            recentEntries.map((entry) => {
+              const isIn =
+                entry.entryType === "IN" ||
+                (entry.entryType === "ADJUSTMENT" && entry.amount >= 0);
+              return (
+                <div
+                  key={entry.seqId}
+                  className="flex flex-col justify-between gap-3 px-5 py-4 transition hover:bg-slate-50/70 sm:flex-row sm:items-center"
+                >
+                  <div className="flex items-start gap-3.5">
+                    <span
+                      className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+                        isIn
+                          ? "bg-emerald-50 text-emerald-600"
+                          : "bg-rose-50 text-rose-600"
+                      }`}
+                    >
+                      {isIn ? (
+                        <ArrowDownLeft className="h-4 w-4" />
+                      ) : (
+                        <ArrowUpRight className="h-4 w-4" />
+                      )}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-bold text-slate-900">
+                          {entry.title}
+                        </span>
+                        <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
+                          {entry.organizationShortName}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-xs text-slate-500">
+                        {entry.actorDisplay} · {entry.channelOrCategory} ·{" "}
+                        {formatDateTimeId(entry.recordedAt)}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-4 pl-12 sm:justify-end sm:pl-0">
+                    <div className="text-right">
+                      <p
+                        className={`tabular-nums text-sm font-extrabold ${
+                          isIn ? "text-emerald-700" : "text-rose-700"
+                        }`}
+                      >
+                        {isIn ? "+" : "-"}
+                        {formatRupiah(Math.abs(entry.amount))}
+                      </p>
+                      <p className="tabular-nums text-[11px] text-slate-400">
+                        Saldo: {formatRupiah(entry.balanceAfter)}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </section>
     </div>

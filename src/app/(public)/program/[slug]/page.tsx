@@ -79,13 +79,13 @@ export default async function CampaignDetailPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/"
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-teal-700"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-blue-700"
         >
           <ArrowLeft className="h-4 w-4" /> Kembali ke Beranda
         </Link>
         <Link
           href={`/transparansi/lpj?campaignId=${encodeURIComponent(campaign.id)}`}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3.5 py-2 text-xs font-bold text-teal-800 hover:bg-teal-100"
+          className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-700 hover:bg-blue-100"
         >
           <FileText className="h-3.5 w-3.5" />
           Buka LPJ Resmi Program (PDF)
@@ -105,9 +105,9 @@ export default async function CampaignDetailPage({
 
             <div className="p-6 sm:p-8">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1 rounded-full bg-teal-50 px-3 py-1 text-xs font-bold text-teal-800">
+                <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
                   <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />{" "}
-                  {campaign.organizationName} (Terverifikasi SK)
+                  {campaign.organizationName} (Terverifikasi Resmi)
                 </span>
                 <span className="inline-flex items-center gap-1 text-xs text-slate-500">
                   <MapPin className="h-3.5 w-3.5" /> {campaign.location}
@@ -132,7 +132,7 @@ export default async function CampaignDetailPage({
                     <span className="text-xs font-medium text-slate-500">
                       Dana Terkumpul
                     </span>
-                    <p className="tabular-nums text-2xl font-extrabold text-teal-700">
+                    <p className="tabular-nums text-2xl font-extrabold text-blue-700">
                       {formatRupiah(campaign.collectedAmount)}
                     </p>
                   </div>
@@ -148,7 +148,7 @@ export default async function CampaignDetailPage({
 
                 <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
-                    className="h-full rounded-full bg-gradient-to-r from-teal-600 to-emerald-500"
+                    className="h-full rounded-full bg-gradient-to-r from-blue-600 to-emerald-500"
                     style={{ width: `${pct}%` }}
                   />
                 </div>
@@ -192,7 +192,7 @@ export default async function CampaignDetailPage({
                   Linimasa Kabar Penyaluran Dana
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Setiap pencairan diverifikasi Auditor dan disertai bukti nota
+                  Setiap pencairan disetujui Ketua dan disertai bukti nota
                   resmi.
                 </p>
               </div>
@@ -207,13 +207,13 @@ export default async function CampaignDetailPage({
                 masih tersimpan utuh di rekening resmi organisasi.
               </div>
             ) : (
-              <ol className="mt-5 space-y-5 border-l-2 border-teal-200 pl-5">
+              <ol className="mt-5 space-y-5 border-l-2 border-blue-200 pl-5">
                 {approvedDisbursements.map((dis) => (
                   <li key={dis.id} className="relative">
-                    <span className="absolute -left-[27px] top-1 flex h-3.5 w-3.5 rounded-full border-2 border-white bg-teal-600 shadow-xs" />
+                    <span className="absolute -left-[27px] top-1 flex h-3.5 w-3.5 rounded-full border-2 border-white bg-blue-600 shadow-xs" />
                     <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-teal-800">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700">
                           <Clock className="h-3.5 w-3.5" />
                           {formatDateTimeId(dis.disbursedAt)}
                         </span>
@@ -231,7 +231,7 @@ export default async function CampaignDetailPage({
                         <span>
                           Disahkan oleh:{" "}
                           <strong className="text-slate-700">
-                            {dis.approvedBy?.name || "Auditor Kampus"}
+                            {dis.approvedBy?.name || "Ketua Organisasi"}
                           </strong>{" "}
                           ({dis.referenceCode})
                         </span>
@@ -240,7 +240,7 @@ export default async function CampaignDetailPage({
                             href={dis.receiptUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1 font-bold text-teal-700 hover:underline"
+                            className="inline-flex items-center gap-1 font-bold text-blue-700 hover:underline"
                           >
                             Lihat Bukti Nota{" "}
                             <ExternalLink className="h-3 w-3" />
@@ -284,7 +284,7 @@ export default async function CampaignDetailPage({
                       className="rounded-xl border border-slate-100 bg-slate-50/80 p-4"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-teal-100 text-xs font-extrabold text-teal-800">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xs font-extrabold text-blue-800">
                           {initials || "D"}
                         </div>
                         <div className="min-w-0 flex-1">
@@ -315,11 +315,11 @@ export default async function CampaignDetailPage({
           <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
             <div className="flex items-center justify-between">
               <h2 className="text-base font-bold text-slate-900">
-                Riwayat Mutasi Buku Kas Program Ini
+                Riwayat Pemasukan &amp; Penyaluran Program Ini
               </h2>
               <Link
                 href="/transparansi"
-                className="text-xs font-semibold text-teal-700 hover:underline"
+                className="text-xs font-semibold text-blue-700 hover:underline"
               >
                 Buka Audit Lengkap &rarr;
               </Link>
@@ -381,7 +381,7 @@ export default async function CampaignDetailPage({
                             href={item.proofUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-xs font-semibold text-teal-700 hover:underline"
+                            className="text-xs font-semibold text-blue-700 hover:underline"
                           >
                             Lihat Bukti Nota
                           </a>

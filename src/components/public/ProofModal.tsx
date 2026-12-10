@@ -1,7 +1,14 @@
 "use client";
 
-import Link from "next/link";
-import { X, ExternalLink, ShieldCheck, CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import {
+  CheckCircle2,
+  ChevronDown,
+  ExternalLink,
+  FileText,
+  ReceiptText,
+  X,
+} from "lucide-react";
 import { formatDateTimeId, formatRupiah } from "@/lib/utils/format";
 
 interface GatewayProofInfo {
@@ -33,158 +40,194 @@ export function ProofModal({
   hash,
   gatewayInfo,
 }: ProofModalProps) {
-  if (!open || (!url && !gatewayInfo)) return null;
+  const [activeUrl, setActiveUrl] = useState<string | null>(url);
 
-  const isPdf = url ? url.toLowerCase().endsWith(".pdf") : false;
+  useEffect(() => {
+    setActiveUrl(url);
+  }, [url, open]);
+
+  if (!open) return null;
+
+  const isPdf = activeUrl?.toLowerCase().endsWith(".pdf");
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-xs"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-white shadow-2xl"
+        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
-          <div>
-            <h3 className="text-base font-bold text-slate-900">{title}</h3>
+        <div className="flex items-start justify-between border-b border-slate-100 px-6 py-4">
+          <div className="min-w-0 pr-4">
+            <h3 className="truncate text-sm font-bold text-slate-900">
+              {title}
+            </h3>
             {referenceCode && (
               <p className="mt-0.5 font-mono text-xs text-slate-500">
-                Ref: {referenceCode}
+                Kode Transaksi: {referenceCode}
               </p>
             )}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-            aria-label="Tutup modal bukti"
+            className="rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            aria-label="Tutup"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="max-h-[65vh] overflow-y-auto bg-slate-50 p-5">
-          {url ? (
-            <>
-              {isPdf ? (
-                <iframe
-                  src={url}
-                  title={title}
-                  className="h-[55vh] w-full rounded-xl border border-slate-200 bg-white"
-                />
-              ) : (
-                <img
-                  src={url}
-                  alt={title}
-                  className="mx-auto max-h-[55vh] rounded-xl border border-slate-200 bg-white object-contain shadow-xs"
-                />
-              )}
+        {url && secondaryUrl && (
+          <div className="flex gap-2 border-b border-slate-100 bg-[#F7F8FA] px-6 py-2.5">
+            <button
+              type="button"
+              onClick={() => setActiveUrl(url)}
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                activeUrl === url
+                  ? "bg-blue-600 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Nota / Struk Belanja
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveUrl(secondaryUrl)}
+              className={`rounded-full px-3.5 py-1 text-xs font-semibold transition ${
+                activeUrl === secondaryUrl
+                  ? "bg-blue-600 text-white"
+                  : "bg-white text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Dokumentasi Penyaluran
+            </button>
+          </div>
+        )}
 
-              {secondaryUrl && (
-                <div className="mt-4">
-                  <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                    Lampiran Dokumentasi Tambahan
-                  </p>
-                  <img
-                    src={secondaryUrl}
-                    alt="Dokumentasi Penyaluran"
-                    className="mx-auto max-h-[45vh] rounded-xl border border-slate-200 bg-white object-contain"
-                  />
-                </div>
-              )}
-            </>
-          ) : (
-            gatewayInfo && (
-              <div className="mx-auto max-w-xl rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs">
-                <div className="flex items-center gap-3 border-b border-slate-100 pb-4">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                    <CheckCircle2 className="h-6 w-6" />
+        <div className="max-h-[70vh] overflow-auto bg-[#F7F8FA] p-6">
+          {!activeUrl ? (
+            gatewayInfo ? (
+              <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-xs">
+                <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                      <ReceiptText className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+                        Tanda Terima Donasi Digital
+                      </p>
+                      <p className="text-sm font-bold text-slate-900">
+                        Pembayaran Resmi Terkonfirmasi
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-700">
-                      Sertifikat Settlement Otomatis Payment Gateway
-                    </p>
-                    <h4 className="text-base font-extrabold text-slate-900">
-                      Terverifikasi Mesin-ke-Mesin (HMAC-SHA512)
-                    </h4>
-                  </div>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
+                    <CheckCircle2 className="h-3.5 w-3.5" />
+                    Lunas
+                  </span>
                 </div>
 
-                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                <dl className="mt-4 grid gap-3.5 text-xs sm:grid-cols-2">
                   <div>
-                    <dt className="text-xs text-slate-500">Kode Referensi</dt>
-                    <dd className="font-mono font-bold text-teal-800">
-                      {referenceCode}
+                    <dt className="text-slate-500">Nomor Transaksi</dt>
+                    <dd className="mt-0.5 font-mono font-bold text-slate-900">
+                      {referenceCode || "-"}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Nominal Masuk</dt>
-                    <dd className="tabular-nums font-extrabold text-emerald-700">
+                    <dt className="text-slate-500">Nominal Donasi</dt>
+                    <dd className="tabular-nums mt-0.5 text-base font-extrabold text-emerald-700">
                       {formatRupiah(gatewayInfo.amount)}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Donatur (Publik)</dt>
-                    <dd className="font-semibold text-slate-900">
+                    <dt className="text-slate-500">Nama Donatur</dt>
+                    <dd className="mt-0.5 font-semibold text-slate-900">
                       {gatewayInfo.actorDisplay}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-xs text-slate-500">Waktu Settlement</dt>
-                    <dd className="font-medium text-slate-800">
-                      {formatDateTimeId(gatewayInfo.recordedAt)}
+                    <dt className="text-slate-500">Metode Pembayaran</dt>
+                    <dd className="mt-0.5 font-medium text-slate-800">
+                      {gatewayInfo.channelOrCategory}
                     </dd>
                   </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs text-slate-500">Program Tujuan</dt>
-                    <dd className="font-semibold text-slate-900">
+                  <div>
+                    <dt className="text-slate-500">Program Tujuan</dt>
+                    <dd className="mt-0.5 font-medium text-slate-800">
                       {gatewayInfo.campaignTitle}
                     </dd>
                   </div>
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs text-slate-500">Mekanisme Verifikasi</dt>
-                    <dd className="text-xs leading-relaxed text-slate-600">
-                      Transaksi diterima langsung melalui{" "}
-                      <strong>{gatewayInfo.channelOrCategory}</strong>,
-                      divalidasi tanda tangan kriptografi{" "}
-                      <code className="font-mono font-bold">HMAC-SHA512</code> +
-                      cek 2 arah ke server Midtrans, lalu dikunci pada rantai
-                      hash Buku Kas Publik tanpa campur tangan admin.
+                  <div>
+                    <dt className="text-slate-500">Waktu Tercatat</dt>
+                    <dd className="mt-0.5 font-medium text-slate-800">
+                      {formatDateTimeId(gatewayInfo.recordedAt)}
                     </dd>
                   </div>
                 </dl>
+
+                <p className="mt-4 rounded-xl bg-[#F7F8FA] p-3 text-xs leading-relaxed text-slate-600">
+                  Pembayaran diterima otomatis melalui sistem pembayaran resmi
+                  sehingga tidak memerlukan unggahan struk manual. Dana sudah
+                  masuk dan dihitung dalam saldo program.
+                </p>
+              </div>
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+                <FileText className="mb-2 h-8 w-8 text-slate-400" />
+                Tidak ada lampiran dokumen pada catatan ini.
               </div>
             )
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3.5 text-xs">
-          <div className="flex items-center gap-1.5 text-emerald-700">
-            <ShieldCheck className="h-4 w-4 shrink-0" />
-            <span className="max-w-xs truncate font-mono sm:max-w-md">
-              {hash ? `SHA-256: ${hash}` : "Dokumen tersimpan aman & tervalidasi"}
-            </span>
-          </div>
-          {url ? (
-            <a
-              href={url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 font-semibold text-white hover:bg-slate-800"
-            >
-              Buka Asli <ExternalLink className="h-3.5 w-3.5" />
-            </a>
-          ) : (
-            referenceCode && (
-              <Link
-                href={`/cek-donasi?code=${encodeURIComponent(referenceCode)}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-teal-700 px-3 py-1.5 font-semibold text-white hover:bg-teal-800"
+          ) : isPdf ? (
+            <div className="space-y-3">
+              <iframe
+                src={activeUrl}
+                className="h-[55vh] w-full rounded-xl border border-slate-200 bg-white"
+                title={title}
+              />
+              <a
+                href={activeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
               >
-                Buka Kuitansi Ber-QR <ExternalLink className="h-3.5 w-3.5" />
-              </Link>
-            )
+                <ExternalLink className="h-3.5 w-3.5" />
+                Buka Dokumen PDF di Tab Baru
+              </a>
+            </div>
+          ) : (
+            <div className="space-y-3 text-center">
+              <img
+                src={activeUrl}
+                alt={title}
+                className="mx-auto max-h-[58vh] rounded-xl border border-slate-200 bg-white object-contain shadow-xs"
+              />
+              <a
+                href={activeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-600 hover:underline"
+              >
+                <ExternalLink className="h-3.5 w-3.5" />
+                Lihat Gambar Ukuran Penuh
+              </a>
+            </div>
+          )}
+
+          {hash && (
+            <details className="mt-4 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-[11px] text-slate-500">
+              <summary className="flex cursor-pointer items-center justify-between font-semibold text-slate-600">
+                <span>Info Verifikasi Keaslian Catatan</span>
+                <ChevronDown className="h-3.5 w-3.5" />
+              </summary>
+              <p className="mt-2 break-all font-mono text-[10px] text-slate-500">
+                Kode Sidik Catatan: {hash}
+              </p>
+            </details>
           )}
         </div>
       </div>

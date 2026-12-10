@@ -19,16 +19,16 @@ export default async function TransparansiPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 max-w-3xl">
-        <span className="text-xs font-bold uppercase tracking-wider text-teal-700">
-          Audit Publik Real-Time Multi-UKM
+        <span className="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+          Laporan Keuangan Terbuka
         </span>
-        <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-          Buku Kas &amp; Transparansi Aliran Dana
+        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+          Catatan Pemasukan &amp; Penyaluran Dana
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-slate-600">
-          Seluruh mahasiswa dan masyarakat dapat memfilter transparansi per UKM
-          atau per program, melihat bukti nota penyaluran, memverifikasi rantai
-          hash SHA-256, serta mengunduh laporan CSV dan LPJ Resmi PDF.
+        <p className="mt-2.5 text-sm leading-relaxed text-slate-600 sm:text-base">
+          Siapa saja dapat memantau aliran donasi per organisasi atau per
+          program, membuka bukti nota pengeluaran asli, serta mengunduh laporan
+          resmi kapan pun dibutuhkan.
         </p>
       </div>
 

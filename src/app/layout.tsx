@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Peduli Kampus — Platform Donasi Transparan & Terverifikasi",
+  title: "Peduli Kampus — Wadah Donasi Terbuka & Terpercaya",
   description:
-    "Portal donasi resmi organisasi mahasiswa & masyarakat dengan buku kas publik real-time berantai hash SHA-256, verifikasi maker-checker, dan standar keamanan internasional.",
+    "Platform penggalangan dana sosial mahasiswa & masyarakat dengan laporan keuangan terbuka, kuitansi digital, dan bukti penyaluran yang bisa dilihat siapa saja.",
 };
 
 export default function RootLayout({
@@ -14,7 +14,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <body className="min-h-screen bg-[#F7F8FA] text-slate-900 antialiased selection:bg-blue-100 selection:text-blue-900">
         {children}
       </body>
     </html>

@@ -97,13 +97,13 @@ export default async function LpjResmiPage({
     ? selectedOrg.treasurerName
     : settings.treasurerSignerName;
   const treasurerTitle = selectedOrg
-    ? `Bendahara ${selectedOrg.shortName} (Maker)`
+    ? `Bendahara ${selectedOrg.shortName}`
     : settings.treasurerSignerTitle;
   const chairSigner = selectedOrg
     ? selectedOrg.chairName
     : settings.auditorSignerName;
   const chairTitle = selectedOrg
-    ? `Ketua / Auditor ${selectedOrg.shortName} (Checker)`
+    ? `Ketua ${selectedOrg.shortName}`
     : settings.auditorSignerTitle;
 
   // Breakdown dana masuk per jalur
@@ -191,16 +191,16 @@ export default async function LpjResmiPage({
           <div className="flex shrink-0 flex-col items-center rounded-xl border border-slate-200 bg-slate-50 p-2.5 text-center">
             <img
               src={qrDataUrl}
-              alt="QR Verifikasi Hash LPJ"
+              alt="QR Verifikasi LPJ"
               className="h-24 w-24 bg-white p-1"
             />
             <span className="mt-1 text-[10px] font-bold text-slate-700">
-              QR Audit SHA-256
+              QR Keaslian Laporan
             </span>
           </div>
         </div>
 
-        {/* Status Integritas Kriptografi */}
+        {/* Status Keutuhan Catatan */}
         <div
           className={`mt-5 flex items-center gap-2.5 rounded-xl border px-4 py-3 text-xs ${
             integrity.valid
@@ -216,11 +216,11 @@ export default async function LpjResmiPage({
           <div>
             <strong>
               {integrity.valid
-                ? "Status Buku Kas: VALID & UTUH (SHA-256 Hash Chain Terverifikasi)"
-                : "PERINGATAN: Deteksi anomali rantai hash"}
+                ? "Status Buku Kas: VALID & UTUH (Terverifikasi Resmi)"
+                : "PERINGATAN: Terdeteksi ketidaksesuaian catatan"}
             </strong>{" "}
-            — Hash Terakhir:{" "}
-            <code className="font-mono">{integrity.latestHash.slice(0, 28)}...</code>
+            — Kode Pengesahan:{" "}
+            <code className="font-mono">{integrity.latestHash.slice(0, 16)}...</code>
           </div>
         </div>
 
@@ -389,9 +389,9 @@ export default async function LpjResmiPage({
                         <div className="text-slate-600">{dis.description}</div>
                       </td>
                       <td className="px-3 py-2.5 text-slate-600">
-                        <div>Maker: {dis.createdBy.name}</div>
+                        <div>Diajukan: {dis.createdBy.name}</div>
                         <div>
-                          Checker: {dis.approvedBy?.name || "Auditor Kampus"}
+                          Disetujui: {dis.approvedBy?.name || "Ketua / Pengawas"}
                         </div>
                       </td>
                       <td className="tabular-nums whitespace-nowrap px-3 py-2.5 text-right font-bold text-rose-700">
@@ -408,11 +408,10 @@ export default async function LpjResmiPage({
         {/* Bagian IV: Pengesahan Resmi */}
         <section className="mt-10 border-t border-slate-200 pt-6">
           <p className="text-xs leading-relaxed text-slate-600">
-            Demikian Laporan Pertanggungjawaban ini disusun secara otomatis dari
-            Buku Kas Publik <em>append-only</em> yang terproteksi rantai hash
-            kriptografi SHA-256 dan verifikasi berjenjang{" "}
-            <em>Maker-Checker</em>. Mahasiswa dan masyarakat dapat memeriksa
-            lampiran nota asli kapan saja melalui portal{" "}
+            Demikian Laporan Pertanggungjawaban ini disusun otomatis dari
+            catatan keuangan terbuka yang terkunci berurutan dan disetujui oleh
+            dua pengurus berbeda (Bendahara &amp; Ketua). Masyarakat dapat
+            memeriksa foto nota asli kapan saja melalui halaman{" "}
             <strong className="font-mono">/transparansi</strong>.
           </p>
 

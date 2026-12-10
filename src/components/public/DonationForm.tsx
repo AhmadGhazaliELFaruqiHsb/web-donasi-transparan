@@ -163,7 +163,7 @@ export function DonationForm({
 
   if (result) {
     return (
-      <div className="rounded-2xl border border-teal-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-blue-200 bg-white p-6 shadow-sm">
         <div className="flex items-start gap-3">
           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
             <CheckCircle2 className="h-6 w-6" />
@@ -171,22 +171,22 @@ export function DonationForm({
           <div>
             <h3 className="text-lg font-bold text-slate-900">
               {settledInfo
-                ? "Pembayaran Terverifikasi & Tercatat di Buku Kas!"
+                ? "Pembayaran Terkonfirmasi & Tercatat!"
                 : result.channel === "GATEWAY"
-                  ? "Pesanan Pembayaran Dibuat (Midtrans Sandbox)"
+                  ? "Pesanan Pembayaran Siap Diselesaikan"
                   : "Bukti Transfer Diterima — Menunggu Verifikasi"}
             </h3>
             <p className="mt-1 text-sm text-slate-600">
               Simpan kode referensi berikut untuk melacak status donasi Anda
-              kapan saja di halaman <strong>Cek Status Donasi</strong>.
+              kapan saja di halaman <strong>Cek Donasi</strong>.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 grid gap-3 rounded-xl bg-slate-50 p-4 text-sm">
+        <div className="mt-5 grid gap-3 rounded-xl bg-[#F7F8FA] p-4 text-sm">
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Kode Referensi</span>
-            <span className="font-mono font-bold text-teal-800">
+            <span className="font-mono font-bold text-blue-700">
               {result.referenceCode}
             </span>
           </div>
@@ -224,8 +224,8 @@ export function DonationForm({
         )}
 
         {result.qrisQrDataUrl && !settledInfo && (
-          <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-center">
-            <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
+          <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50/60 p-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-wide text-blue-900">
               Kode QRIS Pembayaran ({formatRupiah(result.amount)})
             </p>
             <img
@@ -235,28 +235,28 @@ export function DonationForm({
             />
             <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
               {result.snapRedirectUrl
-                ? "Pindai QR di atas atau klik tombol Midtrans Snap di bawah. Dana otomatis terverifikasi HMAC-SHA512 + Server-to-Server."
-                : "Pratinjau QRIS Mode Sandbox Lokal. Di produksi, pemindaian QRIS langsung diverifikasi 2 arah oleh server Midtrans sebelum dicatat ke Buku Kas."}
+                ? "Pindai QR di atas atau klik tombol di bawah untuk menyelesaikan pembayaran. Dana akan otomatis tercatat di Laporan Dana."
+                : "Pratinjau QRIS Mode Uji Coba. Saat sistem pembayaran aktif, pemindaian QRIS otomatis terkonfirmasi dan langsung masuk ke Laporan Dana."}
             </p>
           </div>
         )}
 
         {result.channel === "GATEWAY" && !settledInfo && result.snapRedirectUrl && (
-          <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
-              Checkout Resmi Midtrans Snap (PCI-DSS)
+          <div className="mt-5 rounded-xl border border-blue-200 bg-blue-50 p-4">
+            <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">
+              Pembayaran Aman Midtrans
             </p>
-            <p className="mt-1 text-xs leading-relaxed text-teal-900">
-              Klik tombol di bawah untuk menyelesaikan pembayaran aman melalui
-              halaman Midtrans. Dana otomatis masuk Buku Kas begitu terbayar.
+            <p className="mt-1 text-xs leading-relaxed text-blue-900">
+              Klik tombol di bawah untuk menyelesaikan pembayaran melalui
+              halaman resmi Midtrans. Donasi otomatis tercatat begitu lunas.
             </p>
             <a
               href={result.snapRedirectUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-teal-800"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700"
             >
-              Lanjut ke Pembayaran Midtrans Snap
+              Lanjut ke Halaman Pembayaran
             </a>
           </div>
         )}
@@ -267,27 +267,24 @@ export function DonationForm({
           result.sandboxMode && (
           <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-amber-800">
-              Mode Sandbox / Simulasi PCI-DSS
+              Mode Uji Coba Pembayaran Otomatis
             </p>
             <p className="mt-1 text-xs leading-relaxed text-amber-900">
-              Klik tombol di bawah untuk mensimulasikan pembayaran sukses dari
-              Midtrans dengan tanda tangan kriptografi{" "}
-              <code className="font-mono font-bold">HMAC-SHA512</code> yang
-              diverifikasi langsung oleh backend dan dicatat otomatis ke Buku
-              Kas Publik.
+              Klik tombol di bawah untuk mencoba simulasi pembayaran berhasil
+              agar donasi langsung tercatat otomatis di Laporan Dana Terbuka.
             </p>
             <button
               type="button"
               disabled={simulating}
               onClick={handleSimulateSettlement}
-              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800 disabled:opacity-60"
+              className="mt-3 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
             >
               {simulating ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
                 <Sparkles className="h-4 w-4" />
               )}
-              Simulasikan Pembayaran Sukses (Webhook HMAC-SHA512)
+              Simulasikan Pembayaran Berhasil
             </button>
           </div>
         )}
@@ -295,19 +292,16 @@ export function DonationForm({
         {settledInfo && (
           <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-900">
             <p className="font-bold">
-              Tercatat di Buku Kas Publik (Entri #{settledInfo.ledgerSeqId})
+              Tercatat di Laporan Keuangan Terbuka (Catatan #{settledInfo.ledgerSeqId})
             </p>
-            <p className="mt-1 break-all font-mono text-[11px] text-emerald-800">
-              SHA-256 Hash: {settledInfo.entryHash}
-            </p>
-            <p className="mt-2 text-[11px] text-emerald-800">
-              Slip Bukti Settlement Digital otomatis sudah tersimpan dan dapat
-              diperiksa siapa saja di halaman{" "}
+            <p className="mt-1.5 text-[11px] text-emerald-800">
+              Tanda terima digital Anda sudah tersimpan dan dapat dilihat siapa
+              saja di halaman{" "}
               <a
                 href="/transparansi"
                 className="font-bold underline hover:text-emerald-950"
               >
-                Transparansi Dana
+                Laporan Dana
               </a>{" "}
               atau{" "}
               <a
@@ -323,9 +317,9 @@ export function DonationForm({
 
         {result.channel === "MANUAL_TRANSFER" && (
           <div className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
-            Bukti transfer Anda telah lolos validasi keamanan file (*magic
-            bytes*). Bendahara akan mencocokkan mutasi rekening lalu Auditor
-            menyetujui agar dana muncul di Buku Kas Publik.
+            Bukti transfer Anda berhasil dikirim. Bendahara akan mencocokkan
+            mutasi rekening lalu Ketua menyetujuinya agar donasi Anda tampil di
+            Laporan Dana Terbuka.
           </div>
         )}
 
@@ -377,7 +371,7 @@ export function DonationForm({
           onClick={() => switchChannel("GATEWAY")}
           className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
             channel === "GATEWAY"
-              ? "bg-white text-teal-800 shadow-xs"
+              ? "bg-white text-blue-700 shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -389,7 +383,7 @@ export function DonationForm({
           onClick={() => switchChannel("MANUAL_TRANSFER")}
           className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition ${
             channel === "MANUAL_TRANSFER"
-              ? "bg-white text-teal-800 shadow-xs"
+              ? "bg-white text-blue-700 shadow-xs"
               : "text-slate-600 hover:text-slate-900"
           }`}
         >
@@ -411,7 +405,7 @@ export function DonationForm({
               onClick={() => setAmount(val)}
               className={`tabular-nums rounded-xl border px-2 py-2 text-xs font-semibold transition ${
                 amount === val
-                  ? "border-teal-600 bg-teal-50 text-teal-800"
+                  ? "border-blue-600 bg-blue-50 text-blue-700"
                   : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
               }`}
             >
@@ -426,7 +420,7 @@ export function DonationForm({
           required
           value={amount}
           onChange={(e) => setAmount(Number(e.target.value))}
-          className="tabular-nums mt-2.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-teal-600 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
+          className="tabular-nums mt-2.5 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
           placeholder="Minimal Rp 10.000"
         />
       </div>
@@ -440,7 +434,7 @@ export function DonationForm({
           <select
             value={paymentMethod}
             onChange={(e) => setPaymentMethod(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-teal-600 focus:outline-none"
+            className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
           >
             <option value="QRIS">QRIS Dinamis (Otomatis Terverifikasi)</option>
             <option value="VA_BSI">Virtual Account Bank Syariah Indonesia</option>
@@ -452,7 +446,7 @@ export function DonationForm({
             <select
               value={paymentMethod}
               onChange={(e) => setPaymentMethod(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-teal-600 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-800 focus:border-blue-600 focus:outline-none"
             >
               <option value="TRANSFER_MANUAL">
                 Transfer Rekening Resmi Organisasi
@@ -460,8 +454,8 @@ export function DonationForm({
               <option value="QRIS_STATIS">QRIS Statis Organisasi Kampus</option>
             </select>
 
-            <div className="rounded-xl border border-teal-200 bg-teal-50/70 p-3.5 text-xs">
-              <div className="flex items-center gap-1.5 font-bold text-teal-900">
+            <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-3.5 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-blue-900">
                 <Landmark className="h-4 w-4" />
                 Rekening Resmi Organisasi
               </div>
@@ -489,7 +483,7 @@ export function DonationForm({
                 required
                 accept="image/jpeg,image/png,image/webp,application/pdf"
                 onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white p-2 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-teal-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-teal-800 hover:file:bg-teal-100"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white p-2 text-xs text-slate-700 file:mr-3 file:rounded-lg file:border-0 file:bg-blue-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-blue-700 hover:file:bg-blue-100"
               />
             </div>
           </div>
@@ -503,7 +497,7 @@ export function DonationForm({
             type="checkbox"
             checked={isAnonymous}
             onChange={(e) => setIsAnonymous(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-teal-700 focus:ring-teal-600"
+            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
           />
           Sembunyikan nama saya di publik (tampil sebagai{" "}
           <strong>Hamba Allah</strong>)
@@ -520,14 +514,14 @@ export function DonationForm({
               value={donorName}
               onChange={(e) => setDonorName(e.target.value)}
               placeholder="Contoh: Mahasiswa Teknik 2024 atau Budi Santoso"
-              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-teal-600 focus:outline-none"
+              className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
             />
           </div>
         )}
 
         <div>
           <label className="block text-xs font-medium text-slate-600">
-            Email / WhatsApp (Opsional — dienkripsi AES-256, tidak dipublikasikan)
+            Email / WhatsApp (Opsional — dirahasiakan, tidak dipublikasikan)
           </label>
           <input
             type="text"
@@ -535,7 +529,7 @@ export function DonationForm({
             value={donorContact}
             onChange={(e) => setDonorContact(e.target.value)}
             placeholder="nama@email.com atau 0812xxxx"
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
         </div>
 
@@ -549,7 +543,7 @@ export function DonationForm({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Semoga bermanfaat dan berkah..."
-            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-teal-600 focus:outline-none"
+            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:border-blue-600 focus:outline-none"
           />
         </div>
       </div>
@@ -571,7 +565,7 @@ export function DonationForm({
         <button
           type="submit"
           disabled={submitting}
-          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-teal-800 disabled:opacity-60"
+          className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {channel === "GATEWAY"
@@ -581,8 +575,8 @@ export function DonationForm({
       )}
 
       <p className="mt-3 text-center text-[11px] text-slate-500">
-        Website tidak pernah menyimpan data kartu/PIN. Pembayaran otomatis
-        diproses lewat Payment Gateway tersertifikasi PCI-DSS.
+        Website tidak pernah menyimpan data kartu atau PIN Anda. Pembayaran
+        diproses aman melalui mitra pembayaran resmi.
       </p>
     </form>
   );

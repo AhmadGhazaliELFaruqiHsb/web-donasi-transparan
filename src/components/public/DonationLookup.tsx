@@ -103,13 +103,13 @@ export function DonationLookup() {
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
               placeholder="Contoh: DON-2026-GW001"
-              className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 font-mono text-sm uppercase focus:border-teal-600 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 py-2.5 pl-10 pr-3 font-mono text-sm uppercase focus:border-blue-600 focus:outline-none"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-6 py-2.5 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Lacak
@@ -126,7 +126,7 @@ export function DonationLookup() {
                 setCode(c);
                 runSearch(c);
               }}
-              className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono font-semibold text-teal-800 hover:bg-teal-50"
+              className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono font-semibold text-blue-700 hover:bg-blue-50"
             >
               {c}
             </button>
@@ -147,7 +147,7 @@ export function DonationLookup() {
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Kuitansi Digital Resmi — Peduli Kampus
               </p>
-              <p className="mt-0.5 font-mono text-xs font-bold text-teal-700">
+              <p className="mt-0.5 font-mono text-xs font-bold text-blue-700">
                 {data.referenceCode}
               </p>
               <h2 className="mt-1 text-lg font-bold text-slate-900">
@@ -184,7 +184,7 @@ export function DonationLookup() {
               </div>
               <div>
                 <dt className="text-xs text-slate-500">Nominal Donasi</dt>
-                <dd className="tabular-nums font-extrabold text-teal-700">
+                <dd className="tabular-nums font-extrabold text-blue-700">
                   {formatRupiah(data.amount)}
                 </dd>
               </div>
@@ -226,11 +226,16 @@ export function DonationLookup() {
             <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs">
               <div className="flex items-center gap-1.5 font-bold text-emerald-800">
                 <ShieldCheck className="h-4 w-4" />
-                Tercatat Permanen pada Buku Kas Publik (Entri #{data.ledgerSeqId})
+                Tercatat Permanen di Laporan Keuangan Terbuka (Catatan #{data.ledgerSeqId})
               </div>
-              <p className="mt-1 break-all font-mono text-[11px] text-emerald-900">
-                SHA-256: {data.ledgerHash}
-              </p>
+              <details className="mt-2 text-[11px] text-emerald-900">
+                <summary className="cursor-pointer font-semibold underline-offset-2 hover:underline">
+                  Lihat Kode Keaslian Catatan
+                </summary>
+                <p className="mt-1 break-all font-mono text-[10px] text-emerald-800">
+                  {data.ledgerHash}
+                </p>
+              </details>
             </div>
           )}
 
