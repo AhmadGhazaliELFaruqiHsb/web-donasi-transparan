@@ -1,16 +1,31 @@
 import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { getStore } from "@netlify/blobs";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 export const UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
+const NETLIFY_UPLOADS_STORE = "peduli-kampus-uploads";
 
 interface DetectedType {
   ext: ".jpg" | ".png" | ".webp" | ".pdf";
   mime: string;
 }
 
+export function isNetlifyBlobsEnabled(): boolean {
+  return Boolean(process.env.NETLIFY || process.env.NETLIFY_BLOBS_CONTEXT);
+}
+
 export function isCloudStorageEnabled(): boolean {
+  return Boolean(
+    isNetlifyBlobsEnabled() ||
+      (process.env.SUPABASE_URL &&
+        process.env.SUPABASE_SERVICE_ROLE_KEY &&
+        process.env.SUPABASE_STORAGE_BUCKET)
+  );
+}
+
+function isSupabaseStorageEnabled(): boolean {
   return Boolean(
     process.env.SUPABASE_URL &&
       process.env.SUPABASE_SERVICE_ROLE_KEY &&
@@ -18,9 +33,6 @@ export function isCloudStorageEnabled(): boolean {
   );
 }
 
-/**
- * Validates file content using Magic Bytes (file signature), never trusting client MIME or filename.
- */
 function detectFileSignature(buf: Buffer): DetectedType | null {
   if (buf.length < 12) return null;
 
@@ -52,6 +64,58 @@ function detectFileSignature(buf: Buffer): DetectedType | null {
   return null;
 }
 
+/**
+ * Menyimpan file buffer secara persisten (Netlify Blobs -> Supabase Storage -> Local Disk).
+ */
+export async function writeStoredBuffer(
+  filename: string,
+  buffer: Buffer,
+  mime: string
+): Promise<"netlify_blobs" | "cloud_supabase" | "local_disk"> {
+  if (isNetlifyBlobsEnabled()) {
+    const store = getStore({
+      name: NETLIFY_UPLOADS_STORE,
+      consistency: "strong",
+    });
+    const ab = buffer.buffer.slice(
+      buffer.byteOffset,
+      buffer.byteOffset + buffer.byteLength
+    ) as ArrayBuffer;
+    await store.set(filename, ab, { metadata: { contentType: mime } });
+    return "netlify_blobs";
+  }
+
+  if (isSupabaseStorageEnabled()) {
+    const baseUrl = process.env.SUPABASE_URL!.replace(/\/$/, "");
+    const bucket = encodeURIComponent(process.env.SUPABASE_STORAGE_BUCKET!);
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+
+    const uploadRes = await fetch(
+      `${baseUrl}/storage/v1/object/${bucket}/${filename}`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: serviceKey,
+          "Content-Type": mime,
+          "x-upsert": "true",
+        },
+        body: new Uint8Array(buffer),
+      }
+    );
+    if (!uploadRes.ok) {
+      throw new Error(
+        `Gagal mengunggah dokumen ke Cloud Storage (${uploadRes.status}).`
+      );
+    }
+    return "cloud_supabase";
+  }
+
+  await fs.mkdir(UPLOAD_DIR, { recursive: true });
+  await fs.writeFile(path.join(UPLOAD_DIR, filename), buffer);
+  return "local_disk";
+}
+
 export async function saveValidatedUpload(
   file: File,
   options?: { privateDoc?: boolean }
@@ -60,7 +124,7 @@ export async function saveValidatedUpload(
   url: string;
   mime: string;
   size: number;
-  storage: "cloud_supabase" | "local_disk";
+  storage: "netlify_blobs" | "cloud_supabase" | "local_disk";
 }> {
   if (file.size === 0) {
     throw new Error("File dokumen tidak boleh kosong.");
@@ -80,51 +144,14 @@ export async function saveValidatedUpload(
 
   const prefix = options?.privateDoc ? "priv_" : "";
   const filename = `${prefix}${crypto.randomUUID()}${detected.ext}`;
-
-  if (isCloudStorageEnabled()) {
-    const baseUrl = process.env.SUPABASE_URL!.replace(/\/$/, "");
-    const bucket = encodeURIComponent(process.env.SUPABASE_STORAGE_BUCKET!);
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
-
-    const uploadRes = await fetch(
-      `${baseUrl}/storage/v1/object/${bucket}/${filename}`,
-      {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${serviceKey}`,
-          apikey: serviceKey,
-          "Content-Type": detected.mime,
-          "x-upsert": "false",
-        },
-        body: buffer,
-      }
-    );
-
-    if (!uploadRes.ok) {
-      throw new Error(
-        `Gagal mengunggah dokumen ke Cloud Storage (${uploadRes.status}).`
-      );
-    }
-
-    return {
-      filename,
-      url: `/api/files/${filename}`,
-      mime: detected.mime,
-      size: buffer.length,
-      storage: "cloud_supabase",
-    };
-  }
-
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  const destination = path.join(UPLOAD_DIR, filename);
-  await fs.writeFile(destination, buffer, { flag: "wx" });
+  const storage = await writeStoredBuffer(filename, buffer, detected.mime);
 
   return {
     filename,
     url: `/api/files/${filename}`,
     mime: detected.mime,
     size: buffer.length,
-    storage: "local_disk",
+    storage,
   };
 }
 
@@ -133,7 +160,18 @@ export async function readStoredUpload(filename: string): Promise<Buffer> {
     throw new Error("INVALID_FILENAME");
   }
 
-  if (isCloudStorageEnabled()) {
+  if (isNetlifyBlobsEnabled()) {
+    const store = getStore({
+      name: NETLIFY_UPLOADS_STORE,
+      consistency: "strong",
+    });
+    const ab = await store.get(filename, { type: "arrayBuffer" });
+    if (ab) {
+      return Buffer.from(ab);
+    }
+  }
+
+  if (isSupabaseStorageEnabled()) {
     const baseUrl = process.env.SUPABASE_URL!.replace(/\/$/, "");
     const bucket = encodeURIComponent(process.env.SUPABASE_STORAGE_BUCKET!);
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;

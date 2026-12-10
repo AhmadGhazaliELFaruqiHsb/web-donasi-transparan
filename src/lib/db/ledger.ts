@@ -1,5 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db/prisma";
+import { ensureBootstrapped } from "@/lib/db/bootstrap";
 import { sha256Hex } from "@/lib/security/crypto";
 import type {
   PublicCampaignSummary,
@@ -119,6 +120,7 @@ export async function verifyLedgerIntegrity(): Promise<{
   latestHash: string;
   checkedAt: string;
 }> {
+  await ensureBootstrapped();
   const entries = await prisma.ledgerEntry.findMany({
     orderBy: { seqId: "asc" },
   });
@@ -178,6 +180,7 @@ export async function verifyLedgerIntegrity(): Promise<{
 export async function getPublicOrganizations(): Promise<
   PublicOrganizationInfo[]
 > {
+  await ensureBootstrapped();
   const orgs = await prisma.organization.findMany({
     where: { isActive: true },
     orderBy: { name: "asc" },
@@ -204,6 +207,7 @@ export async function getPublicOrganizations(): Promise<
 export async function getPublicCampaignSummaries(filters?: {
   organizationId?: string;
 }): Promise<PublicCampaignSummary[]> {
+  await ensureBootstrapped();
   const where: Prisma.CampaignWhereInput = {};
   if (filters?.organizationId && filters.organizationId !== "ALL") {
     where.organizationId = filters.organizationId;
@@ -276,6 +280,7 @@ export async function getPublicLedger(filters?: {
   entryType?: string;
   search?: string;
 }): Promise<PublicLedgerItem[]> {
+  await ensureBootstrapped();
   const where: Prisma.LedgerEntryWhereInput = {};
   if (filters?.organizationId && filters.organizationId !== "ALL") {
     where.campaign = { organizationId: filters.organizationId };

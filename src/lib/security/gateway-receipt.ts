@@ -1,7 +1,5 @@
 import crypto from "node:crypto";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { UPLOAD_DIR } from "@/lib/security/upload";
+import { writeStoredBuffer } from "@/lib/security/upload";
 import { formatDateTimeId, formatRupiah } from "@/lib/utils/format";
 
 function escapeXml(text: string): string {
@@ -52,8 +50,7 @@ export async function saveGatewaySettlementSlip(params: {
   <text x="462" y="384" fill="#64748b" font-family="Segoe UI, Arial, sans-serif" font-size="11">Dokumen Otomatis Sistem</text>
 </svg>`;
 
-  await fs.mkdir(UPLOAD_DIR, { recursive: true });
-  await fs.writeFile(path.join(UPLOAD_DIR, filename), svg, "utf8");
+  await writeStoredBuffer(filename, Buffer.from(svg, "utf8"), "image/svg+xml");
 
   return {
     filename,

@@ -2,7 +2,10 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/prisma";
 import { verifyLedgerIntegrity } from "@/lib/db/ledger";
 import { hasRealMidtransKey } from "@/lib/security/midtrans";
-import { isCloudStorageEnabled } from "@/lib/security/upload";
+import {
+  isCloudStorageEnabled,
+  isNetlifyBlobsEnabled,
+} from "@/lib/security/upload";
 import { isEmailNotifierEnabled } from "@/lib/notifications/email";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +29,11 @@ export async function GET() {
       },
       integrations: {
         midtransGateway: hasRealMidtransKey() ? "live_or_real_sandbox" : "local_simulator",
-        fileStorage: isCloudStorageEnabled() ? "supabase_cloud" : "local_disk",
+        fileStorage: isNetlifyBlobsEnabled()
+          ? "netlify_blobs"
+          : isCloudStorageEnabled()
+            ? "supabase_cloud"
+            : "local_disk",
         emailReceipt: isEmailNotifierEnabled() ? "resend_enabled" : "not_configured",
         turnstileAntiBot: Boolean(process.env.TURNSTILE_SECRET_KEY) ? "enabled" : "honeypot_only",
       },

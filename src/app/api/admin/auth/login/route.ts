@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { ensureBootstrapped } from "@/lib/db/bootstrap";
 import { prisma } from "@/lib/db/prisma";
 import { createSession, getClientIp, writeAuditLog } from "@/lib/security/auth";
 import { decryptField, verifyPassword } from "@/lib/security/crypto";
@@ -31,6 +32,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    await ensureBootstrapped();
     const email = parsed.data.email.toLowerCase();
     const user = await prisma.user.findUnique({ where: { email } });
 

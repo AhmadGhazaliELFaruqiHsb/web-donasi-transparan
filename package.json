@@ -13,6 +13,8 @@
     "test:security": "node scripts/test-security.mjs"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.13",
+    "@netlify/database": "^2.0.4",
     "@prisma/client": "^6.6.0",
     "lucide-react": "^0.511.0",
     "next": "^15.3.2",
