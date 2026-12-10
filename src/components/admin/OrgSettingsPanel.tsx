@@ -74,7 +74,7 @@ export function OrgSettingsPanel({ currentUser }: { currentUser: SessionUser }) 
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <Building2 className="h-5 w-5 text-teal-700" />
+          <Building2 className="h-5 w-5 text-blue-600" />
           <div>
             <h2 className="text-base font-bold text-slate-900">
               Pengaturan Identitas Organisasi, Rekening &amp; Penandatangan LPJ
@@ -270,7 +270,7 @@ export function OrgSettingsPanel({ currentUser }: { currentUser: SessionUser }) 
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
           >
             {saving ? (
               <Loader2 className="h-4 w-4 animate-spin" />

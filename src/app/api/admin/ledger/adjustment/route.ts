@@ -11,7 +11,7 @@ import { ledgerAdjustmentSchema } from "@/lib/validators/schemas";
  */
 export async function POST(request: NextRequest) {
   try {
-    const actor = await requireRole(["AUDITOR", "SUPER_ADMIN"]);
+    const actor = await requireRole(["AUDITOR"]);
     const body = await request.json();
     const parsed = ledgerAdjustmentSchema.safeParse(body);
 

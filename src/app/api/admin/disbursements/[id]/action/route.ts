@@ -9,7 +9,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const user = await requireRole(["AUDITOR", "SUPER_ADMIN"]);
+    const user = await requireRole(["AUDITOR"]);
     const { id } = await context.params;
     const body = await request.json();
     const parsed = approvalActionSchema.safeParse(body);

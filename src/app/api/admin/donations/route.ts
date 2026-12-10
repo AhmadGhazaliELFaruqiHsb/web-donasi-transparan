@@ -69,7 +69,7 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
-    const user = await requireRole(["TREASURER", "SUPER_ADMIN"]);
+    const user = await requireRole(["TREASURER"]);
     const form = await request.formData();
 
     const parsed = offlineDonationSchema.safeParse({

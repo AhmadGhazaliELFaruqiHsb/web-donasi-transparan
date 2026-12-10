@@ -200,22 +200,22 @@ export function UkmVerificationPanel({
 
       {/* Kredensial & QR 2FA Terpisah setelah UKM disetujui */}
       {approvedCreds && (
-        <div className="rounded-2xl border-2 border-teal-500 bg-teal-50/70 p-6">
-          <h3 className="text-base font-extrabold text-teal-950">
+        <div className="rounded-2xl border-2 border-blue-500 bg-blue-50/60 p-6">
+          <h3 className="text-base font-extrabold text-blue-950">
             Kredensial &amp; QR 2FA Terpisah — {approvedCreds.organizationName}
           </h3>
-          <p className="mt-1 text-xs text-teal-900">
+          <p className="mt-1 text-xs text-blue-900">
             Serahkan kredensial di bawah secara <strong>terpisah</strong> kepada
-            Ketua dan Bendahara UKM. Password &amp; QR ini hanya tampil satu kali
-            ini.
+            Ketua dan Bendahara UKM. Kata sandi &amp; QR ini hanya tampil satu
+            kali ini.
           </p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {[approvedCreds.chair, approvedCreds.treasurer].map((c) => (
               <div
                 key={c.email}
-                className="rounded-xl border border-teal-200 bg-white p-4 text-xs"
+                className="rounded-xl border border-blue-200 bg-white p-4 text-xs"
               >
-                <p className="font-extrabold text-teal-800">{c.role}</p>
+                <p className="font-extrabold text-blue-700">{c.role}</p>
                 <p className="mt-1 font-bold text-slate-900">{c.name}</p>
                 <p className="mt-1 font-mono text-slate-700">
                   Email: <strong>{c.email}</strong>
@@ -266,7 +266,7 @@ export function UkmVerificationPanel({
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-teal-700">
+                      <span className="font-mono text-xs font-bold text-blue-700">
                         {reg.registrationCode}
                       </span>
                       <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-700">
@@ -297,8 +297,8 @@ export function UkmVerificationPanel({
 
                 <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs md:grid-cols-3">
                   <div>
-                    <p className="font-bold text-teal-800">
-                      Ketua UKM (Checker)
+                    <p className="font-bold text-blue-700">
+                      Ketua UKM (Penyetuju Pengeluaran)
                     </p>
                     <p className="mt-0.5 font-semibold text-slate-900">
                       {reg.chairName} (NIM {reg.chairNim})
@@ -310,7 +310,7 @@ export function UkmVerificationPanel({
                   </div>
                   <div>
                     <p className="font-bold text-amber-800">
-                      Bendahara UKM (Maker)
+                      Bendahara UKM (Pencatat Dana)
                     </p>
                     <p className="mt-0.5 font-semibold text-slate-900">
                       {reg.treasurerName} (NIM {reg.treasurerNim})
@@ -329,7 +329,7 @@ export function UkmVerificationPanel({
                     <p className="mt-0.5 font-semibold text-slate-900">
                       {reg.bankName}
                     </p>
-                    <p className="font-mono font-bold text-teal-800">
+                    <p className="font-mono font-bold text-blue-700">
                       {reg.bankAccount}
                     </p>
                     <p className="text-slate-600">a.n. {reg.bankHolder}</p>
@@ -365,7 +365,7 @@ export function UkmVerificationPanel({
                         }
                         className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                       >
-                        <Eye className="h-3.5 w-3.5 text-teal-700" />{" "}
+                        <Eye className="h-3.5 w-3.5 text-blue-600" />{" "}
                         {doc.label}
                       </button>
                     ))}
@@ -400,7 +400,7 @@ export function UkmVerificationPanel({
       {/* Daftar UKM Terverifikasi Aktif */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
         <div className="flex items-center gap-2">
-          <Building2 className="h-5 w-5 text-teal-700" />
+          <Building2 className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
             UKM Terverifikasi Aktif ({organizations.length})
           </h2>
@@ -414,11 +414,11 @@ export function UkmVerificationPanel({
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-slate-900">{org.shortName}</span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700">
-                  <ShieldCheck className="h-3 w-3" /> Terverifikasi SK
+                  <ShieldCheck className="h-3 w-3" /> Terverifikasi Resmi
                 </span>
               </div>
               <p className="mt-1 text-slate-600">{org.name}</p>
-              <p className="mt-2 font-mono text-[11px] text-teal-800">
+              <p className="mt-2 font-mono text-[11px] text-blue-700">
                 {org.bankName} &middot; {org.bankAccount}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">

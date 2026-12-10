@@ -10,7 +10,7 @@ export async function POST(
   context: { params: Promise<{ id: string }> }
 ) {
   try {
-    const user = await requireRole(["TREASURER", "AUDITOR", "SUPER_ADMIN"]);
+    const user = await requireRole(["TREASURER", "AUDITOR"]);
     const { id } = await context.params;
     const body = await request.json();
     const parsed = approvalActionSchema.safeParse(body);
@@ -50,9 +50,9 @@ export async function POST(
     const { action, reason } = parsed.data;
 
     if (action === "VERIFY_STAGE_1") {
-      if (!["TREASURER", "SUPER_ADMIN"].includes(user.role)) {
+      if (user.role !== "TREASURER") {
         return NextResponse.json(
-          { error: "Tahap 1 hanya dilakukan oleh Bendahara." },
+          { error: "Verifikasi Tahap 1 hanya dilakukan oleh Bendahara UKM." },
           { status: 403 }
         );
       }
@@ -83,9 +83,9 @@ export async function POST(
     }
 
     if (action === "APPROVE") {
-      if (!["AUDITOR", "SUPER_ADMIN"].includes(user.role)) {
+      if (user.role !== "AUDITOR") {
         return NextResponse.json(
-          { error: "Persetujuan akhir ke Buku Kas hanya dilakukan oleh Auditor / Ketua." },
+          { error: "Persetujuan akhir hanya dilakukan oleh Ketua UKM yang bersangkutan." },
           { status: 403 }
         );
       }
@@ -127,7 +127,7 @@ export async function POST(
 
         const channelTitle =
           updated.channel === "OFFLINE_CASH"
-            ? "Donasi Offline / Tunai (Terverifikasi Maker-Checker)"
+            ? "Donasi Offline / Tunai (Terverifikasi)"
             : "Transfer Manual / QRIS Statis (Terverifikasi)";
 
         const channelCat =

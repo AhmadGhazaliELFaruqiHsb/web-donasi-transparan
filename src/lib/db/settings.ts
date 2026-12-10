@@ -38,9 +38,9 @@ export function getDefaultOrgSettings(): OrgSettings {
       process.env.NEXT_PUBLIC_BANK_HOLDER ||
       "BEM Peduli Kampus (Rekening Resmi)",
     treasurerSignerName: "Rina Oktaviani",
-    treasurerSignerTitle: "Bendahara BEM (Maker)",
+    treasurerSignerTitle: "Bendahara Umum Aliansi",
     auditorSignerName: "Dimas Pratama",
-    auditorSignerTitle: "Auditor / Ketua DPM (Checker)",
+    auditorSignerTitle: "Ketua / Pengawas Aliansi",
     contactEmail: "transparansi@kampus.ac.id",
     contactAddress: "Gedung Pusat Kegiatan Mahasiswa (PKM) Lt. 2, Kampus Utama",
   };

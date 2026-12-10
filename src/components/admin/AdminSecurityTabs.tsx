@@ -151,7 +151,7 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
     <div className="grid gap-6 lg:grid-cols-12">
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5">
         <div className="flex items-center gap-2">
-          <UserPlus className="h-5 w-5 text-teal-700" />
+          <UserPlus className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
             Tambah Pengelola Baru (+ QR 2FA)
           </h2>
@@ -219,9 +219,9 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
               onChange={(e) => setSelectedRole(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
             >
-              <option value="TREASURER">TREASURER (Bendahara UKM / Maker)</option>
-              <option value="AUDITOR">AUDITOR (Ketua UKM / Checker)</option>
-              <option value="SUPER_ADMIN">SUPER_ADMIN (Global Kampus)</option>
+              <option value="TREASURER">Bendahara UKM (Pencatat Dana)</option>
+              <option value="AUDITOR">Ketua UKM (Penyetuju Pengeluaran)</option>
+              <option value="SUPER_ADMIN">Super Admin Kampus (Pengawas)</option>
             </select>
           </div>
           {selectedRole !== "SUPER_ADMIN" && (
@@ -246,7 +246,7 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Buat Akun &amp; Generate QR 2FA
@@ -271,8 +271,8 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
         )}
 
         {onboarding && (
-          <div className="mt-4 rounded-xl border border-teal-200 bg-teal-50 p-4 text-center">
-            <p className="text-xs font-bold text-teal-900">
+          <div className="mt-4 rounded-xl border border-blue-200 bg-blue-50 p-4 text-center">
+            <p className="text-xs font-bold text-blue-900">
               QR Onboarding 2FA untuk {onboarding.email}
             </p>
             <img
@@ -316,7 +316,7 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
                     <span className="text-sm font-bold text-slate-900">
                       {u.name}
                     </span>
-                    <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800">
+                    <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-bold text-blue-700">
                       {u.organizationShortName}
                     </span>
                     <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[10px] font-bold text-slate-700">
@@ -382,11 +382,12 @@ export function LedgerAdjustmentPanel({
     null
   );
 
-  if (!["AUDITOR", "SUPER_ADMIN"].includes(currentUser.role)) {
+  if (currentUser.role !== "AUDITOR") {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Hanya <strong>Auditor / Ketua</strong> atau <strong>Super Admin</strong>{" "}
-        yang dapat mencatat entri koreksi resmi pada Buku Kas Publik.
+        Hanya <strong>Ketua Organisasi (UKM)</strong> yang berwenang mencatat
+        entri koreksi resmi pada laporan dana organisasi miliknya (Super Admin
+        tidak mengintervensi kas internal UKM).
       </div>
     );
   }
@@ -427,16 +428,15 @@ export function LedgerAdjustmentPanel({
   return (
     <div className="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
       <div className="flex items-center gap-2">
-        <Scale className="h-5 w-5 text-teal-700" />
+        <Scale className="h-5 w-5 text-blue-600" />
         <h2 className="text-base font-bold text-slate-900">
-          Koreksi Buku Kas Resmi (Append-Only)
+          Koreksi Laporan Keuangan Resmi
         </h2>
       </div>
       <p className="mt-1 text-xs leading-relaxed text-slate-500">
-        Demi menjaga integritas audit, transaksi yang sudah masuk Buku Kas tidak
-        dapat dihapus. Gunakan formulir ini untuk mencatat entri penyesuaian
-        (positif atau negatif) yang tampil terbuka ke publik dan terikat rantai
-        hash SHA-256.
+        Demi kejelasan audit, transaksi yang sudah tercatat tidak dapat dihapus.
+        Gunakan formulir ini untuk mencatat entri penyesuaian (positif atau
+        negatif) yang tampil terbuka ke publik.
       </p>
 
       <form onSubmit={handleSubmit} className="mt-5 space-y-4 text-sm">
@@ -499,11 +499,11 @@ export function LedgerAdjustmentPanel({
         <button
           type="submit"
           disabled={submitting}
-          className="w-full rounded-xl bg-slate-900 py-2.5 text-sm font-bold text-white hover:bg-slate-800 disabled:opacity-60"
+          className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
         >
           {submitting
-            ? "Mencatat ke Buku Kas..."
-            : "Catat Koreksi Append-Only ke Buku Kas Publik"}
+            ? "Mencatat..."
+            : "Catat Penyesuaian ke Laporan Dana"}
         </button>
       </form>
     </div>

@@ -65,6 +65,13 @@
 - `src/app/(public)/daftar-ukm/page.tsx` & `src/components/public/UkmRegistrationForm.tsx`: Mengganti penamaan role teknis `AUDITOR / Checker` & `TREASURER / Maker` di formulir menjadi `Ketua Organisasi (Penyetuju Pengeluaran)` dan `Bendahara Organisasi (Pencatat Dana)`.
 - `src/app/(public)/tentang/page.tsx`: Mengganti 6 kartu spesifikasi keamanan siber menjadi 6 poin komitmen amanah yang ramah pembaca awam, dilengkapi kotak rekening resmi dan tautan ke program & laporan dana.
 
+### E. Penyelarasan Panel Pengelola (`/admin` & `/admin/login`) serta Pembatasan Kewenangan Super Admin
+- `src/components/admin/LoginForm.tsx`, `src/components/admin/AdminDashboard.tsx`, `src/components/admin/AdminSecurityTabs.tsx`, `src/components/admin/OrgSettingsPanel.tsx`, `src/components/admin/UkmVerificationPanel.tsx`, `src/lib/db/settings.ts`:
+  - Menyelaraskan tampilan halaman masuk dan dashboard pengelola ke tema terang bergaya Open Collective (`#F7F8FA`, header putih bersih, kartu putih, aksen biru kobalt `#2563EB`, tombol pil) serta menghapus istilah teknis `(Maker)`, `(Checker)`, `Scrypt`, `RFC 6238`, dan `SHA-256` dari antarmuka pengelola.
+  - Saat `SUPER_ADMIN` login ke `/admin`, tab awal langsung diarahkan ke **`Verifikasi UKM Baru`** disertai kotak penjelasan peran pengawas.
+- **Pembatasan Wewenang Super Admin (Otonomi Kas UKM):**
+  - `src/app/api/admin/donations/[id]/action/route.ts`, `src/app/api/admin/disbursements/[id]/action/route.ts`, `src/app/api/admin/donations/route.ts`, `src/app/api/admin/disbursements/route.ts`, `src/app/api/admin/ledger/adjustment/route.ts`: Mengunci pencatatan & persetujuan kas harian UKM agar **hanya dapat dilakukan oleh Bendahara (`TREASURER`) dan Ketua (`AUDITOR`) UKM yang bersangkutan**. `SUPER_ADMIN` berperan sebagai pengawas lintas UKM (mode pantau, verifikasi legalitas pendaftaran UKM baru, manajemen akun/2FA, pengaturan platform, Audit Log global, serta menjeda program bermasalah) tanpa bisa menyetujui atau mencairkan dana UKM lain.
+
 ---
 
 ## 3. Hal Penting untuk Demo, Penggunaan & Deploy

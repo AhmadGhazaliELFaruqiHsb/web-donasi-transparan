@@ -106,7 +106,9 @@ export function AdminDashboard({
   organizations: PublicOrganizationInfo[];
 }) {
   const router = useRouter();
-  const [tab, setTab] = useState<TabKey>("donations");
+  const [tab, setTab] = useState<TabKey>(
+    user.role === "SUPER_ADMIN" ? "ukm" : "donations"
+  );
   const [campaigns, setCampaigns] =
     useState<PublicCampaignSummary[]>(initialCampaigns);
   const [donations, setDonations] = useState<AdminDonation[]>([]);
@@ -192,9 +194,9 @@ export function AdminDashboard({
       type: "ok",
       text:
         action === "APPROVE"
-          ? "Donasi disetujui dan resmi dicatat pada Buku Kas Publik berantai hash SHA-256!"
+          ? "Donasi disetujui dan resmi dicatat di Laporan Dana Terbuka!"
           : action === "VERIFY_STAGE_1"
-            ? "Verifikasi Tahap 1 (Bendahara) berhasil. Menunggu persetujuan Auditor/Ketua."
+            ? "Pemeriksaan Tahap 1 (Bendahara) berhasil. Menunggu persetujuan Ketua Organisasi."
             : "Donasi ditolak dan tercatat pada Audit Log.",
     });
     await loadAll();
@@ -224,7 +226,7 @@ export function AdminDashboard({
       type: "ok",
       text:
         action === "APPROVE"
-          ? "Penyaluran disetujui Auditor dan otomatis dipublikasikan ke Buku Kas Publik!"
+          ? "Penyaluran disetujui Ketua dan otomatis dipublikasikan ke Laporan Dana!"
           : "Pengajuan penyaluran ditolak.",
     });
     await loadAll();
@@ -245,7 +247,7 @@ export function AdminDashboard({
       e.currentTarget.reset();
       setFeedback({
         type: "ok",
-        text: `Donasi offline ${json.donation.referenceCode} tercatat (Tahap 1). Silakan minta Auditor/Ketua menyetujui agar masuk Buku Kas Publik.`,
+        text: `Donasi offline ${json.donation.referenceCode} tercatat (Tahap 1). Silakan minta Ketua Organisasi menyetujui agar masuk Laporan Dana.`,
       });
       setTab("donations");
       await loadAll();
@@ -275,7 +277,7 @@ export function AdminDashboard({
       e.currentTarget.reset();
       setFeedback({
         type: "ok",
-        text: `Pengajuan penyaluran ${json.disbursement.referenceCode} dibuat. Wajib diverifikasi Auditor/Ketua sebelum dipublikasikan.`,
+        text: `Pengajuan penyaluran ${json.disbursement.referenceCode} dibuat. Wajib disetujui Ketua Organisasi sebelum dipublikasikan.`,
       });
       await loadAll();
     } catch (err) {
@@ -357,40 +359,125 @@ export function AdminDashboard({
     (d) => d.status === "PENDING_APPROVAL"
   ).length;
 
-  const canMake = user.role === "TREASURER" || user.role === "SUPER_ADMIN";
-  const canCheck = user.role === "AUDITOR" || user.role === "SUPER_ADMIN";
+  const canMake = user.role === "TREASURER";
+  const canCheck = user.role === "AUDITOR";
+  const canManageCampaign =
+    user.role === "TREASURER" || user.role === "SUPER_ADMIN";
+  const canEditStatusCampaign =
+    user.role === "TREASURER" ||
+    user.role === "AUDITOR" ||
+    user.role === "SUPER_ADMIN";
+
+  const roleDisplayLabel =
+    user.role === "SUPER_ADMIN"
+      ? "Super Admin Kampus (Pengawas)"
+      : user.role === "AUDITOR"
+        ? "Ketua Organisasi"
+        : "Bendahara Organisasi";
+
+  const adminTabs =
+    user.role === "SUPER_ADMIN"
+      ? [
+          {
+            key: "ukm" as TabKey,
+            label: "Verifikasi UKM Baru",
+            icon: BadgeCheck,
+          },
+          {
+            key: "users" as TabKey,
+            label: "Kelola Pengelola & 2FA",
+            icon: Users,
+          },
+          {
+            key: "settings" as TabKey,
+            label: "Pengaturan Platform",
+            icon: Building2,
+          },
+          {
+            key: "audit" as TabKey,
+            label: "Audit Log Keamanan",
+            icon: ClipboardList,
+          },
+          {
+            key: "donations" as TabKey,
+            label: `Pantau Donasi (${pendingDonationsCount} antre)`,
+            icon: CheckCircle2,
+          },
+          {
+            key: "disbursements" as TabKey,
+            label: `Pantau Penyaluran (${pendingDisbursementsCount} antre)`,
+            icon: Wallet,
+          },
+          {
+            key: "campaigns" as TabKey,
+            label: "Program Donasi",
+            icon: PlusCircle,
+          },
+        ]
+      : [
+          {
+            key: "donations" as TabKey,
+            label: `Verifikasi Donasi (${pendingDonationsCount} antre)`,
+            icon: CheckCircle2,
+          },
+          {
+            key: "disbursements" as TabKey,
+            label: `Penyaluran Dana (${pendingDisbursementsCount} antre)`,
+            icon: Wallet,
+          },
+          {
+            key: "offline" as TabKey,
+            label: "Catat Donasi Offline",
+            icon: Banknote,
+          },
+          {
+            key: "campaigns" as TabKey,
+            label: "Program Donasi",
+            icon: PlusCircle,
+          },
+          {
+            key: "adjustment" as TabKey,
+            label: "Koreksi Catatan",
+            icon: Scale,
+          },
+          {
+            key: "audit" as TabKey,
+            label: "Riwayat Aktivitas",
+            icon: ClipboardList,
+          },
+        ];
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      {/* Admin Top Header */}
-      <header className="border-b border-slate-800 bg-slate-900 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F7F8FA]">
+      {/* Admin Top Header Terang ala Open Collective */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600">
-              <ShieldCheck className="h-6 w-6" />
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white shadow-xs">
+              <ShieldCheck className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-base font-bold">
+              <h1 className="text-sm font-extrabold text-slate-900 sm:text-base">
                 Panel Pengelola — Peduli Kampus
               </h1>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-300">
-                <span>{user.name}</span>
-                <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-[11px] font-bold text-sky-200">
+              <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+                <span className="font-semibold text-slate-800">{user.name}</span>
+                <span className="rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-blue-700">
                   {user.organizationShortName
-                    ? `Ruang UKM: ${user.organizationShortName}`
-                    : "Akses Global Kampus"}
+                    ? `Organisasi: ${user.organizationShortName}`
+                    : "Pengawas Lintas UKM"}
                 </span>
-                <span className="rounded-full bg-teal-500/20 px-2 py-0.5 font-mono text-[11px] font-bold text-teal-300">
-                  {user.role}
+                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-700">
+                  {roleDisplayLabel}
                 </span>
-                <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-300">
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                   2FA Aktif
                 </span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             <Link
               href={
                 user.organizationId
@@ -399,7 +486,7 @@ export function AdminDashboard({
                     )}`
                   : "/transparansi/lpj"
               }
-              className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/40 bg-teal-600/20 px-3 py-2 text-xs font-semibold text-teal-200 hover:bg-teal-600/30"
+              className="inline-flex items-center gap-1.5 rounded-full border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-100"
             >
               {user.organizationShortName
                 ? `LPJ ${user.organizationShortName} (PDF)`
@@ -407,14 +494,14 @@ export function AdminDashboard({
             </Link>
             <Link
               href="/transparansi"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-slate-700"
+              className="inline-flex items-center gap-1.5 rounded-full border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               Portal Publik <ExternalLink className="h-3.5 w-3.5" />
             </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-rose-600 px-3 py-2 text-xs font-semibold text-white hover:bg-rose-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-rose-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-rose-700"
             >
               <LogOut className="h-3.5 w-3.5" /> Keluar
             </button>
@@ -423,72 +510,32 @@ export function AdminDashboard({
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        {user.role === "SUPER_ADMIN" && (
+          <div className="mb-5 rounded-2xl border border-blue-200 bg-blue-50/70 px-5 py-3.5 text-xs text-blue-950">
+            <strong>Peran Super Admin Kemahasiswaan:</strong> Anda bertugas
+            memverifikasi legalitas pendaftaran UKM baru, mengelola akun
+            pengurus &amp; pengaturan platform, serta memantau Audit Log. Demi
+            otonomi UKM, persetujuan dana masuk/keluar harian tetap menjadi hak
+            eksklusif <strong>Bendahara &amp; Ketua UKM</strong> masing-masing.
+          </div>
+        )}
+
         {/* Tabs */}
         <div className="flex flex-wrap gap-2">
-          {[
-            {
-              key: "donations" as TabKey,
-              label: `Verifikasi Donasi (${pendingDonationsCount} antre)`,
-              icon: CheckCircle2,
-            },
-            {
-              key: "disbursements" as TabKey,
-              label: `Penyaluran Dana (${pendingDisbursementsCount} antre)`,
-              icon: Wallet,
-            },
-            {
-              key: "offline" as TabKey,
-              label: "Catat Donasi Offline",
-              icon: Banknote,
-            },
-            {
-              key: "campaigns" as TabKey,
-              label: "Program Donasi",
-              icon: PlusCircle,
-            },
-            {
-              key: "adjustment" as TabKey,
-              label: "Koreksi Buku Kas",
-              icon: Scale,
-            },
-            ...(user.role === "SUPER_ADMIN"
-              ? [
-                  {
-                    key: "ukm" as TabKey,
-                    label: "Verifikasi UKM",
-                    icon: BadgeCheck,
-                  },
-                  {
-                    key: "users" as TabKey,
-                    label: "Kelola Pengelola & 2FA",
-                    icon: Users,
-                  },
-                  {
-                    key: "settings" as TabKey,
-                    label: "Pengaturan Platform",
-                    icon: Building2,
-                  },
-                ]
-              : []),
-            {
-              key: "audit" as TabKey,
-              label: "Audit Log Keamanan",
-              icon: ClipboardList,
-            },
-          ].map((item) => {
+          {adminTabs.map((item) => {
             const Icon = item.icon;
             return (
               <button
                 key={item.key}
                 type="button"
                 onClick={() => setTab(item.key)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition ${
+                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
                   tab === item.key
-                    ? "bg-teal-700 text-white shadow-xs"
+                    ? "bg-blue-600 text-white shadow-xs"
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <Icon className="h-4 w-4" />
+                <Icon className="h-3.5 w-3.5" />
                 {item.label}
               </button>
             );
@@ -526,9 +573,9 @@ export function AdminDashboard({
                     Antrean &amp; Riwayat Verifikasi Donasi Masuk
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Alur Maker-Checker: Transfer manual dicek Bendahara (Tahap
-                    1), lalu disetujui Auditor/Ketua (Tahap 2) agar tercatat ke
-                    Buku Kas Publik.
+                    Alur Dua Pengurus: Transfer manual dicek Bendahara (Tahap
+                    1), lalu disetujui Ketua Organisasi (Tahap 2) agar tampil di
+                    Laporan Dana. Pembayaran QRIS/VA tercatat otomatis.
                   </p>
                 </div>
                 <div className="overflow-x-auto">
@@ -597,7 +644,7 @@ export function AdminDashboard({
                                       refCode: d.referenceCode,
                                     })
                                   }
-                                  className="inline-flex items-center gap-1 rounded-lg bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
+                                  className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100"
                                 >
                                   <Eye className="h-3.5 w-3.5" /> Lihat
                                 </button>
@@ -627,8 +674,8 @@ export function AdminDashboard({
                                     disabled={isSelfMaker}
                                     title={
                                       isSelfMaker
-                                        ? "Maker tidak boleh menyetujui transaksi sendiri"
-                                        : "Setujui ke Buku Kas Publik"
+                                        ? "Penginput tidak boleh menyetujui transaksi sendiri"
+                                        : "Setujui ke Laporan Dana"
                                     }
                                     onClick={() =>
                                       handleDonationAction(d.id, "APPROVE")
@@ -636,13 +683,14 @@ export function AdminDashboard({
                                     className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
                                   >
                                     {isSelfMaker
-                                      ? "Tunggu Auditor Lain"
-                                      : "Setujui ke Buku Kas"}
+                                      ? "Menunggu Ketua"
+                                      : "Setujui ke Laporan Dana"}
                                   </button>
                                 )}
                                 {["PENDING_VERIFICATION", "VERIFIED_STAGE_1"].includes(
                                   d.status
-                                ) && (
+                                ) &&
+                                  (canMake || canCheck) && (
                                   <button
                                     type="button"
                                     onClick={() =>
@@ -673,12 +721,12 @@ export function AdminDashboard({
                     className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-5"
                   >
                     <h2 className="text-base font-bold text-slate-900">
-                      Ajukan Penyaluran Dana Baru (Maker)
+                      Ajukan Penyaluran Dana Baru
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
                       Wajib melampirkan bukti nota/kwitansi atau bukti transfer.
-                      Pengajuan akan diverifikasi Auditor sebelum masuk Buku
-                      Kas.
+                      Pengajuan akan diperiksa dan disetujui Ketua Organisasi
+                      sebelum tampil ke publik.
                     </p>
 
                     <div className="mt-4 space-y-3.5 text-sm">
@@ -791,11 +839,11 @@ export function AdminDashboard({
                       <button
                         type="submit"
                         disabled={submitting}
-                        className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+                        className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
                       >
                         {submitting
                           ? "Mengunggah..."
-                          : "Kirim ke Antrean Persetujuan Auditor"}
+                          : "Kirim ke Antrean Persetujuan Ketua"}
                       </button>
                     </div>
                   </form>
@@ -819,7 +867,7 @@ export function AdminDashboard({
                         >
                           <div className="flex flex-wrap items-start justify-between gap-2">
                             <div>
-                              <span className="font-mono text-xs font-bold text-teal-800">
+                              <span className="font-mono text-xs font-bold text-blue-700">
                                 {item.referenceCode}
                               </span>
                               <span className="mx-2 text-slate-300">|</span>
@@ -893,7 +941,7 @@ export function AdminDashboard({
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     {isSelf
-                                      ? "Menunggu Auditor Lain"
+                                      ? "Menunggu Ketua Organisasi"
                                       : "Setujui & Publikasikan"}
                                   </button>
                                   <button
@@ -929,14 +977,15 @@ export function AdminDashboard({
                 <p className="mt-1 text-xs text-slate-500">
                   Untuk kotak donasi fisik, penggalangan dana kelas, atau acara
                   amal. Wajib lampirkan berita acara / foto perhitungan dan akan
-                  masuk antrean persetujuan Auditor.
+                  masuk antrean persetujuan Ketua Organisasi.
                 </p>
 
                 {!canMake ? (
                   <p className="mt-4 rounded-xl bg-amber-50 p-4 text-xs font-medium text-amber-800">
-                    Akun Anda berperan sebagai <strong>{user.role}</strong>.
-                    Pencatatan donasi offline hanya dilakukan oleh Bendahara
-                    atau Super Admin agar pemisahan tugas tetap terjaga.
+                    Akun Anda berperan sebagai <strong>{roleDisplayLabel}</strong>.
+                    Pencatatan donasi offline khusus dilakukan oleh{" "}
+                    <strong>Bendahara Organisasi</strong> agar pengawasan dua
+                    pengurus tetap terjaga.
                   </p>
                 ) : (
                   <form
@@ -1009,11 +1058,11 @@ export function AdminDashboard({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800 disabled:opacity-60"
+                      className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60"
                     >
                       {submitting
                         ? "Menyimpan..."
-                        : "Catat & Kirim untuk Persetujuan Auditor"}
+                        : "Catat & Kirim untuk Persetujuan Ketua"}
                     </button>
                   </form>
                 )}
@@ -1046,7 +1095,7 @@ export function AdminDashboard({
                           </p>
                         </div>
                         <select
-                          disabled={!canMake}
+                          disabled={!canEditStatusCampaign}
                           value={c.status}
                           onChange={(e) =>
                             handleUpdateCampaignStatus(
@@ -1074,7 +1123,7 @@ export function AdminDashboard({
                     <strong>1 program berstatus ACTIVE</strong> pada satu waktu
                     dan terisolasi dari UKM lain.
                   </p>
-                {!canMake ? (
+                {!canManageCampaign ? (
                   <p className="mt-4 rounded-xl bg-amber-50 p-4 text-xs text-amber-800">
                     Hanya Bendahara UKM atau Super Admin yang dapat membuat
                     program donasi baru.
@@ -1187,7 +1236,7 @@ export function AdminDashboard({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="w-full rounded-xl bg-teal-700 py-2.5 text-sm font-bold text-white hover:bg-teal-800"
+                      className="w-full rounded-full bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700"
                     >
                       Publikasikan Program Donasi
                     </button>
