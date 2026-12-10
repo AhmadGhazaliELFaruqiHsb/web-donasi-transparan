@@ -67,8 +67,13 @@ Buka `http://localhost:3000`. Untuk menjalankan 17 uji keamanan otomatis:
 npm run test:security
 ```
 
-## Dokumentasi Terstruktur
+## Dokumentasi Terstruktur (`docs/`)
 
-- [Alur Kerja End-to-End & Daftar Fitur Lengkap](docs/ALUR_KERJA_DAN_FITUR.md)
+- [Indeks Seluruh Dokumentasi](docs/README.md)
+- [01 — Rangkuman Perjalanan & Percakapan Proyek (Awal s.d. Deploy Live)](docs/01-RANGKUMAN-PERCAKAPAN-PROYEK.md)
+- [02 — Spesifikasi Teknis, Arsitektur, Database & Keamanan](docs/02-SPESIFIKASI-TEKNIS-DAN-ARSITEKTUR.md)
+- [03 — Panduan Lengkap Fitur, Alur Kerja Multi-UKM & Akun Demo](docs/03-PANDUAN-FITUR-DAN-ALUR-KERJA.md)
 - [Peta Struktur Folder & Arsitektur Kode](docs/STRUKTUR_PROYEK.md)
-- [Panduan Deploy Produksi (PostgreSQL, Supabase Storage, Midtrans Live & Cloudflare WAF)](docs/DEPLOYMENT_SECURITY.md)
+- [Panduan Deploy Produksi & Hardening Keamanan](docs/DEPLOYMENT_SECURITY.md)
+
+**Website Live Permanen (24/7):** https://peduli-kampus-donasi.netlify.app
