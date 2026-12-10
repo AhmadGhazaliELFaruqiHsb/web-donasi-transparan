@@ -73,10 +73,7 @@ export async function writeStoredBuffer(
   mime: string
 ): Promise<"netlify_blobs" | "cloud_supabase" | "local_disk"> {
   if (isNetlifyBlobsEnabled()) {
-    const store = getStore({
-      name: NETLIFY_UPLOADS_STORE,
-      consistency: "strong",
-    });
+    const store = getStore(NETLIFY_UPLOADS_STORE);
     const ab = buffer.buffer.slice(
       buffer.byteOffset,
       buffer.byteOffset + buffer.byteLength
@@ -161,10 +158,7 @@ export async function readStoredUpload(filename: string): Promise<Buffer> {
   }
 
   if (isNetlifyBlobsEnabled()) {
-    const store = getStore({
-      name: NETLIFY_UPLOADS_STORE,
-      consistency: "strong",
-    });
+    const store = getStore(NETLIFY_UPLOADS_STORE);
     const ab = await store.get(filename, { type: "arrayBuffer" });
     if (ab) {
       return Buffer.from(ab);
