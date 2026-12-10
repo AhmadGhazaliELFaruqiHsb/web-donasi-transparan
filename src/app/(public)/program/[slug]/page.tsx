@@ -271,8 +271,9 @@ export default async function CampaignDetailPage({
             ) : (
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {donorMessages.map((d) => {
+                  const anonDisplay = d.isAnonymous ? "Anonim" : d.donorDisplayName;
                   const initials = d.isAnonymous
-                    ? "HA"
+                    ? "AN"
                     : d.donorDisplayName
                         .split(" ")
                         .slice(0, 2)
@@ -289,7 +290,7 @@ export default async function CampaignDetailPage({
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-xs font-bold text-slate-900">
-                            {d.donorDisplayName}
+                            {anonDisplay}
                           </p>
                           <p className="tabular-nums text-[11px] font-semibold text-emerald-700">
                             {formatRupiah(Number(d.amount))} &middot;{" "}
@@ -321,7 +322,7 @@ export default async function CampaignDetailPage({
                 href="/transparansi"
                 className="text-xs font-semibold text-blue-700 hover:underline"
               >
-                Buka Audit Lengkap &rarr;
+                Lihat Laporan Dana &rarr;
               </Link>
             </div>
 
@@ -363,8 +364,10 @@ export default async function CampaignDetailPage({
                           {item.title}
                         </p>
                         <p className="text-xs text-slate-500">
-                          {item.actorDisplay} &middot;{" "}
-                          {formatDateTimeId(item.recordedAt)}
+                          {item.actorDisplay === "Hamba Allah (Anonim)"
+                            ? "Anonim"
+                            : item.actorDisplay}{" "}
+                          &middot; {formatDateTimeId(item.recordedAt)}
                         </p>
                       </div>
                       <div className="text-left sm:text-right">
@@ -376,15 +379,25 @@ export default async function CampaignDetailPage({
                           {isOut ? "- " : item.amount >= 0 ? "+ " : ""}
                           {formatRupiah(item.amount)}
                         </p>
-                        {item.proofUrl && (
-                          <a
-                            href={item.proofUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                        {item.refType === "DONATION" &&
+                        item.channelOrCategory.includes("Payment Gateway") ? (
+                          <Link
+                            href={`/cek-donasi?code=${encodeURIComponent(item.referenceCode)}`}
                             className="text-xs font-semibold text-blue-700 hover:underline"
                           >
-                            Lihat Bukti Nota
-                          </a>
+                            Lihat Tanda Terima
+                          </Link>
+                        ) : (
+                          item.proofUrl && (
+                            <a
+                              href={item.proofUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-xs font-semibold text-blue-700 hover:underline"
+                            >
+                              {isOut ? "Lihat Bukti Nota" : "Lihat Bukti Setor"}
+                            </a>
+                          )
                         )}
                       </div>
                     </div>
@@ -395,9 +408,9 @@ export default async function CampaignDetailPage({
           </div>
         </div>
 
-        {/* Kanan: Form Donasi Interaktif */}
+        {/* Kanan: Form Donasi Interaktif (Bisa scroll mandiri di desktop) */}
         <div className="lg:col-span-5">
-          <div className="sticky top-24">
+          <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
             <DonationForm
               campaignId={campaign.id}
               campaignTitle={campaign.title}

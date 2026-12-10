@@ -11,6 +11,9 @@ import {
   Landmark,
   AlertCircle,
   Sparkles,
+  Copy,
+  Check,
+  ExternalLink,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/utils/format";
 
@@ -62,6 +65,7 @@ export function DonationForm({
 
   const [submitting, setSubmitting] = useState(false);
   const [simulating, setSimulating] = useState(false);
+  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CreatedDonationResult | null>(null);
   const [settledInfo, setSettledInfo] = useState<{
@@ -128,6 +132,19 @@ export function DonationForm({
       }
 
       setResult(data.donation);
+      try {
+        localStorage.setItem(
+          "peduli_kampus_last_donation",
+          JSON.stringify({
+            referenceCode: data.donation.referenceCode,
+            campaignTitle,
+            amount: data.donation.amount,
+            createdAt: new Date().toISOString(),
+          })
+        );
+      } catch {
+        // Abaian jika storage tidak tersedia
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Terjadi kesalahan.");
     } finally {
@@ -184,11 +201,38 @@ export function DonationForm({
         </div>
 
         <div className="mt-5 grid gap-3 rounded-xl bg-[#F7F8FA] p-4 text-sm">
-          <div className="flex justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="text-slate-500">Kode Referensi</span>
-            <span className="font-mono font-bold text-blue-700">
-              {result.referenceCode}
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="font-mono font-bold text-blue-700">
+                {result.referenceCode}
+              </span>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(result.referenceCode);
+                    setCopied(true);
+                    setTimeout(() => setCopied(false), 2000);
+                  } catch {
+                    // noop
+                  }
+                }}
+                className="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3 w-3 text-emerald-600" />
+                    Tersalin
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3 w-3" />
+                    Salin
+                  </>
+                )}
+              </button>
+            </div>
           </div>
           <div className="flex justify-between gap-2">
             <span className="text-slate-500">Program</span>
@@ -323,17 +367,26 @@ export function DonationForm({
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => {
-            setResult(null);
-            setSettledInfo(null);
-            setProofFile(null);
-          }}
-          className="mt-5 w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
-        >
-          Buat Donasi Baru
-        </button>
+        <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+          <a
+            href={`/cek-donasi?code=${encodeURIComponent(result.referenceCode)}`}
+            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-slate-900 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-slate-800"
+          >
+            <ExternalLink className="h-3.5 w-3.5" />
+            Buka Kuitansi
+          </a>
+          <button
+            type="button"
+            onClick={() => {
+              setResult(null);
+              setSettledInfo(null);
+              setProofFile(null);
+            }}
+            className="flex-1 rounded-full border border-slate-300 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Buat Donasi Baru
+          </button>
+        </div>
       </div>
     );
   }
@@ -341,7 +394,7 @@ export function DonationForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+      className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
     >
       <div className="flex items-center justify-between">
         <h3 className="text-lg font-bold text-slate-900">Salurkan Donasi</h3>
@@ -491,7 +544,7 @@ export function DonationForm({
       </div>
 
       {/* Identitas Donatur & Privasi */}
-      <div className="mt-4 space-y-3 border-t border-slate-100 pt-4">
+      <div className="mt-4 space-y-2.5 border-t border-slate-100 pt-3.5">
         <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700">
           <input
             type="checkbox"
@@ -500,16 +553,17 @@ export function DonationForm({
             className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-600"
           />
           Sembunyikan nama saya di publik (tampil sebagai{" "}
-          <strong>Hamba Allah</strong>)
+          <strong>Anonim</strong>)
         </label>
 
         {!isAnonymous && (
           <div>
             <label className="block text-xs font-medium text-slate-600">
-              Nama Donatur / Komunitas / Angkatan
+              Nama Donatur / Komunitas / Angkatan *
             </label>
             <input
               type="text"
+              required={!isAnonymous}
               maxLength={80}
               value={donorName}
               onChange={(e) => setDonorName(e.target.value)}

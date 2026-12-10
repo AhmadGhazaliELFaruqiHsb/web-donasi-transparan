@@ -14,6 +14,7 @@ export function formatDateTimeId(isoOrDate: string | Date): string {
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: "Asia/Jakarta",
   }).format(date);
 }
 
@@ -23,6 +24,7 @@ export function formatShortDateId(isoOrDate: string | Date): string {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: "Asia/Jakarta",
   }).format(date);
 }
 

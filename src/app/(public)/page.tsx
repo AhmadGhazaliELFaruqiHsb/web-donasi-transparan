@@ -29,8 +29,8 @@ const HOW_IT_WORKS = [
   {
     step: "2",
     icon: Wallet,
-    title: "Donasi Mudah & Tercatat",
-    desc: "Bisa pakai QRIS, e-wallet, atau transfer bank. Dana masuk langsung muncul di daftar penerimaan.",
+    title: "Donasi Mudah & Terverifikasi",
+    desc: "Bisa pakai QRIS, e-wallet, atau transfer bank. Pembayaran otomatis langsung tercatat, sedangkan transfer manual diperiksa pengurus dulu sebelum tampil.",
   },
   {
     step: "3",

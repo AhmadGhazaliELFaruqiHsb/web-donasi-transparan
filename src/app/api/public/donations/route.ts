@@ -117,9 +117,7 @@ export async function POST(request: NextRequest) {
 
     const referenceCode = generateReferenceCode("DON");
     const donorDisplayName =
-      data.isAnonymous || !data.donorName
-        ? "Hamba Allah (Anonim)"
-        : data.donorName;
+      data.isAnonymous || !data.donorName ? "Anonim" : data.donorName;
     const donorContactEnc = data.donorContact
       ? encryptField(data.donorContact)
       : null;

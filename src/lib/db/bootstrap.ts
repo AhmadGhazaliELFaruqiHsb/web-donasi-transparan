@@ -406,7 +406,7 @@ export async function ensureBootstrapped(): Promise<void> {
           data: {
             campaignId: campBeasiswa.id,
             referenceCode: "DON-2026-GW002",
-            donorDisplayName: "Hamba Allah (Anonim)",
+            donorDisplayName: "Anonim",
             isAnonymous: true,
             donorContactEnc: encryptField("rahasia@example.com"),
             message: "Titip untuk mahasiswa yang paling membutuhkan.",

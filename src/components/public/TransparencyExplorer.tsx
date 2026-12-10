@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowDownLeft,
   ArrowUpRight,
@@ -47,6 +48,7 @@ export function TransparencyExplorer({
   organizations,
   initialIntegrity,
 }: TransparencyExplorerProps) {
+  const router = useRouter();
   const [selectedOrgId, setSelectedOrgId] = useState<string>("ALL");
   const [selectedCampaignId, setSelectedCampaignId] = useState<string>("ALL");
   const [entryTypeFilter, setEntryTypeFilter] = useState<string>("ALL");
@@ -414,9 +416,20 @@ export function TransparencyExplorer({
               Riwayat Transaksi &amp; Bukti Nota
             </h2>
           </div>
-          <span className="text-xs text-slate-500">
-            Menampilkan <strong>{filteredEntries.length}</strong> transaksi
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-slate-500">
+              Menampilkan <strong>{filteredEntries.length}</strong> transaksi
+            </span>
+            <button
+              type="button"
+              onClick={() => router.refresh()}
+              className="no-print inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-3 py-1 text-[11px] font-semibold text-slate-600 transition hover:bg-slate-50"
+              title="Ambil data transaksi terbaru dari server"
+            >
+              <RefreshCw className="h-3 w-3" />
+              Muat Ulang Data
+            </button>
+          </div>
         </div>
 
         <div className="overflow-x-auto">
@@ -447,6 +460,19 @@ export function TransparencyExplorer({
                   const isIn =
                     entry.entryType === "IN" ||
                     (entry.entryType === "ADJUSTMENT" && entry.amount >= 0);
+                  const isGatewayDonation =
+                    entry.refType === "DONATION" &&
+                    entry.channelOrCategory.includes("Payment Gateway");
+                  const actorLabel =
+                    entry.actorDisplay === "Hamba Allah (Anonim)"
+                      ? "Anonim"
+                      : entry.actorDisplay;
+                  const proofButtonLabel =
+                    entry.entryType === "OUT"
+                      ? "Lihat Nota"
+                      : isGatewayDonation
+                        ? "Tanda Terima"
+                        : "Bukti Setor";
 
                   return (
                     <tr
@@ -491,7 +517,7 @@ export function TransparencyExplorer({
                         </div>
                       </td>
                       <td className="px-4 py-3.5 font-medium text-slate-700">
-                        {entry.actorDisplay}
+                        {actorLabel}
                       </td>
                       <td className="px-4 py-3.5">
                         <span className="inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-700">
@@ -517,7 +543,7 @@ export function TransparencyExplorer({
                             className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-[11px] font-semibold text-slate-700 transition hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
                           >
                             <Download className="h-3 w-3" />
-                            {entry.proofUrl ? "Lihat Nota" : "Tanda Terima"}
+                            {proofButtonLabel}
                           </button>
                         ) : (
                           <span className="text-[11px] text-slate-400">—</span>
@@ -570,7 +596,7 @@ export function TransparencyExplorer({
               <RefreshCw
                 className={`h-3 w-3 ${checkingIntegrity ? "animate-spin" : ""}`}
               />
-              Periksa Ulang
+              Cek Keaslian Catatan
             </button>
           </div>
         </div>
@@ -592,14 +618,25 @@ export function TransparencyExplorer({
         open={Boolean(modalEntry)}
         onClose={() => setModalEntry(null)}
         title={modalEntry ? `${modalEntry.title} (${modalEntry.referenceCode})` : ""}
-        url={modalEntry?.proofUrl ?? null}
+        url={
+          modalEntry &&
+          modalEntry.refType === "DONATION" &&
+          modalEntry.channelOrCategory.includes("Payment Gateway")
+            ? null
+            : (modalEntry?.proofUrl ?? null)
+        }
         secondaryUrl={modalEntry?.secondaryProofUrl ?? null}
         referenceCode={modalEntry?.referenceCode}
         hash={modalEntry?.entryHash}
         gatewayInfo={
-          modalEntry && modalEntry.refType === "DONATION" && !modalEntry.proofUrl
+          modalEntry &&
+          modalEntry.refType === "DONATION" &&
+          modalEntry.channelOrCategory.includes("Payment Gateway")
             ? {
-                actorDisplay: modalEntry.actorDisplay,
+                actorDisplay:
+                  modalEntry.actorDisplay === "Hamba Allah (Anonim)"
+                    ? "Anonim"
+                    : modalEntry.actorDisplay,
                 campaignTitle: modalEntry.campaignTitle,
                 channelOrCategory: modalEntry.channelOrCategory,
                 amount: modalEntry.amount,

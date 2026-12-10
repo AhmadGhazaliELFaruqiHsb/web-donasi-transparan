@@ -10,6 +10,9 @@ import {
   ShieldCheck,
   Loader2,
   Printer,
+  Copy,
+  Check,
+  History,
 } from "lucide-react";
 import {
   channelLabel,
@@ -45,6 +48,12 @@ export function DonationLookup() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [data, setData] = useState<LookupResult | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [recentDonation, setRecentDonation] = useState<{
+    referenceCode: string;
+    campaignTitle: string;
+    amount: number;
+  } | null>(null);
 
   const runSearch = useCallback(async (targetCode: string) => {
     const clean = targetCode.trim().toUpperCase();
@@ -69,6 +78,17 @@ export function DonationLookup() {
   }, []);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("peduli_kampus_last_donation");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.referenceCode) {
+          setRecentDonation(parsed);
+        }
+      }
+    } catch {
+      // noop
+    }
     const paramCode = searchParams.get("code");
     if (paramCode) {
       const upper = paramCode.toUpperCase();
@@ -132,6 +152,28 @@ export function DonationLookup() {
             </button>
           ))}
         </div>
+
+        {recentDonation && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-100 bg-blue-50/70 px-3.5 py-2.5 text-xs">
+            <span className="inline-flex items-center gap-1.5 text-slate-700">
+              <History className="h-3.5 w-3.5 text-blue-600" />
+              Donasi terakhir dari perangkat ini:{" "}
+              <strong className="font-mono text-blue-800">
+                {recentDonation.referenceCode}
+              </strong>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setCode(recentDonation.referenceCode);
+                runSearch(recentDonation.referenceCode);
+              }}
+              className="rounded-full bg-blue-600 px-3 py-1 text-[11px] font-bold text-white hover:bg-blue-700"
+            >
+              Lacak Langsung
+            </button>
+          </div>
+        )}
       </form>
 
       {error && (
@@ -147,9 +189,34 @@ export function DonationLookup() {
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
                 Kuitansi Digital Resmi — Peduli Kampus
               </p>
-              <p className="mt-0.5 font-mono text-xs font-bold text-blue-700">
-                {data.referenceCode}
-              </p>
+              <div className="mt-0.5 flex items-center gap-2">
+                <p className="font-mono text-xs font-bold text-blue-700">
+                  {data.referenceCode}
+                </p>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(data.referenceCode);
+                      setCopied(true);
+                      setTimeout(() => setCopied(false), 2000);
+                    } catch {
+                      // noop
+                    }
+                  }}
+                  className="no-print inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 hover:bg-slate-200"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3 w-3 text-emerald-600" /> Tersalin
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3 w-3" /> Salin
+                    </>
+                  )}
+                </button>
+              </div>
               <h2 className="mt-1 text-lg font-bold text-slate-900">
                 {data.campaignTitle}
               </h2>
@@ -179,7 +246,7 @@ export function DonationLookup() {
               <div>
                 <dt className="text-xs text-slate-500">Nama Tampilan Publik</dt>
                 <dd className="font-semibold text-slate-900">
-                  {data.donorDisplayName}
+                  {data.isAnonymous ? "Anonim" : data.donorDisplayName}
                 </dd>
               </div>
               <div>

@@ -93,18 +93,21 @@ export default async function LpjResmiPage({
   const kopBank = selectedOrg
     ? `${selectedOrg.bankName} ${selectedOrg.bankAccount}`
     : `${settings.bankName} ${settings.bankAccount}`;
+  const cleanRoleTitle = (t: string) =>
+    t.replace(/\s*\((Maker|Checker)\)/gi, "").trim();
+
   const treasurerSigner = selectedOrg
     ? selectedOrg.treasurerName
     : settings.treasurerSignerName;
   const treasurerTitle = selectedOrg
     ? `Bendahara ${selectedOrg.shortName}`
-    : settings.treasurerSignerTitle;
+    : cleanRoleTitle(settings.treasurerSignerTitle);
   const chairSigner = selectedOrg
     ? selectedOrg.chairName
     : settings.auditorSignerName;
   const chairTitle = selectedOrg
     ? `Ketua ${selectedOrg.shortName}`
-    : settings.auditorSignerTitle;
+    : cleanRoleTitle(settings.auditorSignerTitle);
 
   // Breakdown dana masuk per jalur
   const inByChannel = new Map<string, { count: number; total: number }>();
@@ -139,13 +142,17 @@ export default async function LpjResmiPage({
     selectedCampaign ? selectedCampaign.slug.slice(0, 6).toUpperCase() : "ALL"
   }`;
 
-  const qrPayload = JSON.stringify({
-    doc: docNumber,
-    valid: integrity.valid,
-    entries: integrity.totalEntries,
-    hash: integrity.latestHash.slice(0, 32),
-    balance: endingBalance,
-  });
+  const baseAppUrl = (
+    process.env.NEXT_PUBLIC_APP_URL || "https://peduli-kampus-donasi.netlify.app"
+  ).replace(/\/$/, "");
+  const qrParams = new URLSearchParams();
+  if (selectedCampaignId !== "ALL") {
+    qrParams.set("campaignId", selectedCampaignId);
+  } else if (effectiveOrgId !== "ALL") {
+    qrParams.set("organizationId", effectiveOrgId);
+  }
+  const qrQuery = qrParams.toString();
+  const qrPayload = `${baseAppUrl}/transparansi/lpj${qrQuery ? `?${qrQuery}` : ""}`;
   const qrDataUrl = await QRCode.toDataURL(qrPayload, { width: 130, margin: 1 });
 
   return (
@@ -195,7 +202,7 @@ export default async function LpjResmiPage({
               className="h-24 w-24 bg-white p-1"
             />
             <span className="mt-1 text-[10px] font-bold text-slate-700">
-              QR Keaslian Laporan
+              Pindai untuk Cek Versi Live
             </span>
           </div>
         </div>

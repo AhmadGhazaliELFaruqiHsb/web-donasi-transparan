@@ -37,7 +37,7 @@ const COMMITMENTS = [
   {
     icon: Lock,
     title: "5. Privasi & Kenyamanan Donatur Tetap Terjaga",
-    desc: "Donatur bebas berdonasi menggunakan nama asli maupun sebagai Hamba Allah. Nomor WhatsApp atau email donatur tidak pernah ditampilkan di halaman publik.",
+    desc: "Donatur bebas berdonasi menggunakan nama asli maupun secara anonim. Nomor WhatsApp atau email donatur tidak pernah ditampilkan di halaman publik.",
   },
   {
     icon: HeartHandshake,

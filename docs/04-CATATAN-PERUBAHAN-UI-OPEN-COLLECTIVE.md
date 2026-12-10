@@ -50,11 +50,18 @@
   - Bar status keutuhan catatan di bagian bawah dilengkapi tombol `Periksa Ulang` dan toggle opsional `Detail Keaslian` (kode verifikasi disembunyikan secara default).
 - `src/components/public/ProofModal.tsx`: Mengubah tampilan slip gateway menjadi **Tanda Terima Donasi Digital** berstatus `Lunas`, serta memindahkan kode sidik catatan ke elemen `<details> Info Verifikasi Keaslian Catatan`.
 - `src/app/(public)/program/[slug]/page.tsx`: Menyelaraskan palet biru kobalt, mengubah label `Terverifikasi SK` -> `Terverifikasi Resmi`, dan mengganti istilah `Auditor` / `Buku Kas` dengan bahasa yang lebih netral dan mudah dimengerti.
-- `src/app/(public)/transparansi/lpj/page.tsx`: Mengganti istilah `(Maker)`, `(Checker)`, `SHA-256 Hash Chain`, `QR Audit SHA-256`, dan `append-only` pada dokumen cetak LPJ menjadi `Bendahara`, `Ketua`, `QR Keaslian Laporan`, dan `Verifikasi Dua Pengurus`.
+- `src/app/(public)/transparansi/lpj/page.tsx`: Mengganti istilah `(Maker)`, `(Checker)`, `SHA-256 Hash Chain`, `QR Audit SHA-256`, dan `append-only` pada dokumen cetak LPJ menjadi `Bendahara`, `Ketua`, dan `Verifikasi Dua Pengurus`, serta mengubah isi **QR Code LPJ** dari teks mentah JSON menjadi **URL langsung ke halaman LPJ live** (`Pindai untuk Cek Versi Live`).
+- `src/components/public/LpjToolbar.tsx`: Menggabungkan 2 dropdown filter yang sebelumnya tumpang-tindih menjadi **1 dropdown terstruktur** (*Rekapitulasi Umum*, *Per Organisasi/UKM*, *Per Program Donasi*).
+- `src/lib/utils/format.ts`: Menambahkan `timeZone: "Asia/Jakarta"` pada `formatDateTimeId` dan `formatShortDateId` agar jam di halaman server Netlify (WIB) selalu sinkron dengan jam browser donatur.
+- `src/lib/security/gateway-receipt.ts`: Menghapus tulisan `HMAC-SHA512`, `PCI-DSS`, dan `SHA-256` dari file SVG tanda terima otomatis.
 
 ### D. Form Donasi, Lacak Donasi, Pendaftaran UKM & Tentang Kami
-- `src/components/public/DonationForm.tsx`: Menghapus keterangan `HMAC-SHA512`, `PCI-DSS`, `SHA-256 Hash`, `*magic bytes*`, `AES-256`, dan `Midtrans Sandbox`; tombol simulasi pada mode uji coba diubah menjadi `Simulasikan Pembayaran Berhasil`.
-- `src/app/(public)/cek-donasi/page.tsx` & `src/components/public/DonationLookup.tsx`: Menyederhanakan instruksi pelacakan donasi dan menaruh kode hash di balik lipatan `Lihat Kode Keaslian Catatan`.
+- `src/components/public/DonationForm.tsx` & `src/app/api/public/donations/route.ts`:
+  - Mengganti istilah `"Hamba Allah"` menjadi **`"Anonim"`**, mewajibkan kolom Nama Donatur bila kotak *Anonim* tidak dicentang, serta membuat kolom form di detail program bisa di-scroll mandiri (`lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto`).
+  - Menambahkan tombol **`Salin`** kode referensi, tombol **`Buka Kuitansi`**, serta menyimpan kode donasi terakhir di `localStorage` perangkat donatur.
+  - Menghapus keterangan `HMAC-SHA512`, `PCI-DSS`, `SHA-256 Hash`, `*magic bytes*`, dan `AES-256`; tombol simulasi pembayaran diubah menjadi `Simulasikan Pembayaran Berhasil`.
+- `src/app/(public)/cek-donasi/page.tsx` & `src/components/public/DonationLookup.tsx`: Menyederhanakan instruksi pelacakan, menambahkan tombol `Salin` dan pintasan `Donasi terakhir dari perangkat ini`, serta menaruh kode hash di balik lipatan `Lihat Kode Keaslian Catatan`.
+- `src/components/public/TransparencyExplorer.tsx`: Membedakan label tombol bukti secara konsisten (`Tanda Terima` untuk Payment Gateway, `Bukti Setor` untuk transfer manual/offline, `Lihat Nota` untuk penyaluran keluar), menambah tombol `Muat Ulang Data`, dan memperjelas tombol `Periksa Ulang` -> **`Cek Keaslian Catatan`**.
 - `src/app/(public)/daftar-ukm/page.tsx` & `src/components/public/UkmRegistrationForm.tsx`: Mengganti penamaan role teknis `AUDITOR / Checker` & `TREASURER / Maker` di formulir menjadi `Ketua Organisasi (Penyetuju Pengeluaran)` dan `Bendahara Organisasi (Pencatat Dana)`.
 - `src/app/(public)/tentang/page.tsx`: Mengganti 6 kartu spesifikasi keamanan siber menjadi 6 poin komitmen amanah yang ramah pembaca awam, dilengkapi kotak rekening resmi dan tautan ke program & laporan dana.
 
