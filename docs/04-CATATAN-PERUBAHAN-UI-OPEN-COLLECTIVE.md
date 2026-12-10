@@ -1,92 +1,77 @@
-# Catatan Perubahan UI/UX Publik (Gaya Open Collective)
+# Catatan Perubahan & Sinkronisasi Tim / AI Agent (Sejak Pull `4651568`)
 
-**Tanggal:** 11 Desember 2026  
-**Target Deploy:** Netlify (`https://peduli-kampus-donasi.netlify.app`) via branch `main`  
-**Cakupan:** Perombakan antarmuka publik (`src/app/layout.tsx`, `src/app/globals.css`, `src/components/layout/*`, `src/app/(public)/*`, `src/components/public/*`) agar mudah dipahami dan digunakan oleh khalayak umum tanpa menonjolkan istilah teknis/keamanan siber.
+**Tanggal Pembaruan:** 11 Desember 2026  
+**Baseline Pull Sebelumnya:** Commit `4651568` (*"docs: tambah rangkuman percakapan proyek, spesifikasi teknis, dan panduan lengkap fitur"*)  
+**Rangkaian Commit Baru:** `0b6f001` &rarr; `485825d` &rarr; `b5c61c3` *(+ pembaruan dokumentasi ini)*  
+**Target Produksi:** `https://peduli-kampus-donasi.netlify.app` (branch `main`, auto-deploy Netlify)
 
----
-
-## 1. Tujuan & Prinsip Desain
-
-1. **Mengadopsi Gaya Open Collective:**
-   - Latar belakang lembut (`#F7F8FA`), kartu putih bersih bertepi tipis (`#E2E8F0`), dan palet warna yang mudah dibaca (biru kobalt `#2563EB` untuk aksi utama, hijau zamrud `#059669` untuk dana masuk/terverifikasi, merah muda/rose untuk penyaluran keluar).
-   - Fokus pada kejelasan saldo: *Total Dana Terkumpul*, *Sudah Disalurkan*, dan *Saldo Saat Ini*, disertai daftar aktivitas transaksi dan bukti nota yang mudah diakses.
-2. **Penghapusan Istilah Teknis di Halaman Publik:**
-   - Istilah seperti `SHA-256`, `AES-256-GCM`, `HMAC-SHA512`, `PCI-DSS`, `OWASP`, `TLS 1.3`, `Maker-Checker`, `Hash-Chain`, `append-only`, `Magic Bytes`, `Settlement`, dan `Auditor (Checker) / Bendahara (Maker)` diganti dengan bahasa sehari-hari yang ramah masyarakat umum.
-   - Kode sidik/verifikasi catatan tetap tersedia secara opsional di balik tombol/lipatan (*collapsible*) **`Detail Keaslian`** / **`Info Verifikasi Keaslian Catatan`** / **`Lihat Kode Keaslian Catatan`** pada halaman Laporan Dana, modal Bukti, dan Cek Donasi.
-3. **Backend & Skema Database Tidak Diubah:**
-   - Seluruh API (`/api/**`), mekanisme keamanan backend (hash-chain ledger, enkripsi kontak, validasi file, RBAC + 2FA, Midtrans webhook), panel admin (`/admin/**`), serta `prisma/schema.prisma` (PostgreSQL untuk Netlify DB) tetap dipertahankan 100%.
+Dokumen ini merangkum **seluruh perubahan desain, perilaku UI/UX, aturan hak akses backend, serta batasan teknis penting** sejak versi pull terakhir (`4651568`) agar seluruh anggota kelompok **dan AI Agent masing-masing** tetap *on track* dan tidak menimpa keputusan arsitektur terbaru.
 
 ---
 
-## 2. Daftar File yang Diubah (18 File Source)
+## 1. Ringkasan Kronologi Commit Sejak `4651568`
 
-### A. Fondasi Styling & Navigasi
-- `src/app/layout.tsx`: Mengubah latar dasar menjadi `#F7F8FA` serta memperbarui judul dan deskripsi metadata publik agar lugas tanpa jargon teknis.
-- `src/app/globals.css`: Menambahkan utility kartu `.oc-card` dan `.oc-card-hover` bergaya bersih serta variabel warna konsisten. *(Tetap memakai font sistem lokal sesuai aturan CSP `next.config.ts`).*
-- `src/components/layout/Navbar.tsx`: Mengubah label menu publik menjadi lebih familiar:
-  - `Beranda` (`/`)
-  - `Laporan Dana` (`/transparansi`)
-  - `Cek Donasi` (`/cek-donasi`)
-  - `Daftarkan UKM` (`/daftar-ukm`)
-  - `Tentang Kami` (`/tentang`)
-  - CTA kanan: `Masuk Pengelola` (`/admin/login`) & `Mulai Berdonasi` (`/#program`).
-- `src/components/layout/Footer.tsx`: Mengganti badge teknis dengan jaminan bahasa awam (`Rekening Resmi Lembaga`, `Nota Penyaluran Terbuka`, `Privasi Donatur Terjaga`) dan menampilkan rekening resmi serta kontak (`contactEmail` dan `contactAddress`).
+1. **Commit `0b6f001` — Perombakan Total UI Publik Bergaya Open Collective:**
+   - Mengubah tampilan seluruh halaman publik dari nuansa gelap/teknis menjadi desain terang bersih ala **Open Collective** (`#F7F8FA`, kartu putih `.oc-card`, aksen biru kobalt `#2563EB` dan hijau zamrud `#059669`).
+   - Menghilangkan istilah kriptografi/keamanan teknis (`SHA-256`, `AES-256-GCM`, `HMAC-SHA512`, `PCI-DSS`, `OWASP`, `TLS 1.3`, `Maker-Checker`, `Hash-Chain`, `append-only`, `Magic Bytes`, `Settlement`) dari tampilan utama agar ramah khalayak umum.
+   - Kode keaslian catatan tidak dihapus dari backend, melainkan disembunyikan di balik komponen lipat opsional (**`Detail Keaslian`**, **`Info Verifikasi Keaslian Catatan`**, **`Lihat Kode Keaslian Catatan`**).
 
-### B. Beranda & Kartu Program
-- `src/app/(public)/page.tsx`:
-  - Mengubah hero gelap menjadi hero editorial terang dengan kartu ringkasan **Catatan Dana Bersama** (*Total Dana Terkumpul*, bar proporsi penyaluran, *Telah Disalurkan*, *Saldo Saat Ini*, jumlah program aktif & partisipasi donatur).
-  - Menambahkan 4 kartu *Cara Kerja Donasi Terbuka* yang ringkas.
-  - Menampilkan daftar **Aktivitas Pemasukan & Penyaluran Terbaru** bergaya feed transaksi modern.
-- `src/components/public/CampaignBanner.tsx`: Mengganti badge `Audit SHA-256` menjadi `Terverifikasi Resmi`.
-- `src/components/public/CampaignCard.tsx`: Penyesuaian tata letak kartu program, status (`Sedang Berjalan` / `Selesai`), progress bar biru-hijau, dan tombol `Lihat Program & Berdonasi`.
+2. **Commit `485825d` — Perbaikan Hasil Audit Simulasi 1 (UX Donatur & Konsistensi Bukti):**
+   - **Zona Waktu WIB (`Asia/Jakarta`):** Memperbaiki perbedaan jam Server Component (UTC di Netlify) vs Client Component (browser WIB) pada [format.ts](file:///c:/Users/LENOVO/Documents/Kewarganegaraan/Tubes%20website/web-donasi-transparan/src/lib/utils/format.ts).
+   - **Scroll Mandiri Form Donasi:** Menjadikan kolom kanan `/program/[slug]` bisa di-scroll independen (`lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto`).
+   - **Istilah Netral `"Anonim"` & Wajib Isi Nama:** Mengganti `"Hamba Allah"` menjadi `"Anonim"` (serta menormalkan tampilan entri lama), dan mewajibkan kolom Nama Donatur saat kotak *Anonim* tidak dicentang.
+   - **Kemudahan Pelacakan Donasi:** Menambah tombol **`Salin`**, tautan **`Buka Kuitansi`**, serta menyimpan kode transaksi terakhir ke `localStorage` (`peduli_kampus_last_donation`) agar muncul pintasan otomatis di `/cek-donasi`.
+   - **Konsistensi Bukti & Slip SVG:** Membedakan label tombol bukti di `/transparansi` (**`Tanda Terima`** untuk Payment Gateway, **`Bukti Setor`** untuk manual/offline, **`Lihat Nota`** untuk penyaluran keluar), menambah tombol **`Muat Ulang Data`**, memperjelas tombol verifikasi hash menjadi **`Cek Keaslian Catatan`**, dan membersihkan teks `HMAC-SHA512`/`PCI-DSS`/`SHA-256` di [gateway-receipt.ts](file:///c:/Users/LENOVO/Documents/Kewarganegaraan/Tubes%20website/web-donasi-transparan/src/lib/security/gateway-receipt.ts).
+   - **Penyempurnaan LPJ:** QR LPJ kini berisi **URL langsung ke halaman LPJ live** (bukan JSON mentah) dan 2 dropdown pada `LpjToolbar.tsx` digabung menjadi **1 dropdown terstruktur**.
 
-### C. Halaman Laporan Dana, Bukti Nota, Detail Program & LPJ
-- `src/app/(public)/transparansi/page.tsx`: Judul dan pengantar diubah menjadi *Laporan Keuangan Terbuka — Catatan Pemasukan & Penyaluran Dana*.
-- `src/components/public/TransparencyExplorer.tsx`:
-  - 3 kartu ringkasan keuangan utama (*Total Dana Masuk*, *Sudah Disalurkan*, *Saldo Dana Tersedia*).
-  - Panel *Posisi Dana per Program* dengan bar proporsi dana disalurkan vs sisa saldo.
-  - Filter pil (`Semua Catatan`, `Dana Masuk`, `Penyaluran`, `Penyesuaian`), filter UKM/program, pencarian, serta tombol `Buka LPJ Resmi`, `Unduh CSV`, dan `Cetak`.
-  - Bar status keutuhan catatan di bagian bawah dilengkapi tombol `Periksa Ulang` dan toggle opsional `Detail Keaslian` (kode verifikasi disembunyikan secara default).
-- `src/components/public/ProofModal.tsx`: Mengubah tampilan slip gateway menjadi **Tanda Terima Donasi Digital** berstatus `Lunas`, serta memindahkan kode sidik catatan ke elemen `<details> Info Verifikasi Keaslian Catatan`.
-- `src/app/(public)/program/[slug]/page.tsx`: Menyelaraskan palet biru kobalt, mengubah label `Terverifikasi SK` -> `Terverifikasi Resmi`, dan mengganti istilah `Auditor` / `Buku Kas` dengan bahasa yang lebih netral dan mudah dimengerti.
-- `src/app/(public)/transparansi/lpj/page.tsx`: Mengganti istilah `(Maker)`, `(Checker)`, `SHA-256 Hash Chain`, `QR Audit SHA-256`, dan `append-only` pada dokumen cetak LPJ menjadi `Bendahara`, `Ketua`, dan `Verifikasi Dua Pengurus`, serta mengubah isi **QR Code LPJ** dari teks mentah JSON menjadi **URL langsung ke halaman LPJ live** (`Pindai untuk Cek Versi Live`).
-- `src/components/public/LpjToolbar.tsx`: Menggabungkan 2 dropdown filter yang sebelumnya tumpang-tindih menjadi **1 dropdown terstruktur** (*Rekapitulasi Umum*, *Per Organisasi/UKM*, *Per Program Donasi*).
-- `src/lib/utils/format.ts`: Menambahkan `timeZone: "Asia/Jakarta"` pada `formatDateTimeId` dan `formatShortDateId` agar jam di halaman server Netlify (WIB) selalu sinkron dengan jam browser donatur.
-- `src/lib/security/gateway-receipt.ts`: Menghapus tulisan `HMAC-SHA512`, `PCI-DSS`, dan `SHA-256` dari file SVG tanda terima otomatis.
-
-### D. Form Donasi, Lacak Donasi, Pendaftaran UKM & Tentang Kami
-- `src/components/public/DonationForm.tsx` & `src/app/api/public/donations/route.ts`:
-  - Mengganti istilah `"Hamba Allah"` menjadi **`"Anonim"`**, mewajibkan kolom Nama Donatur bila kotak *Anonim* tidak dicentang, serta membuat kolom form di detail program bisa di-scroll mandiri (`lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto`).
-  - Menambahkan tombol **`Salin`** kode referensi, tombol **`Buka Kuitansi`**, serta menyimpan kode donasi terakhir di `localStorage` perangkat donatur.
-  - Menghapus keterangan `HMAC-SHA512`, `PCI-DSS`, `SHA-256 Hash`, `*magic bytes*`, dan `AES-256`; tombol simulasi pembayaran diubah menjadi `Simulasikan Pembayaran Berhasil`.
-- `src/app/(public)/cek-donasi/page.tsx` & `src/components/public/DonationLookup.tsx`: Menyederhanakan instruksi pelacakan, menambahkan tombol `Salin` dan pintasan `Donasi terakhir dari perangkat ini`, serta menaruh kode hash di balik lipatan `Lihat Kode Keaslian Catatan`.
-- `src/components/public/TransparencyExplorer.tsx`: Membedakan label tombol bukti secara konsisten (`Tanda Terima` untuk Payment Gateway, `Bukti Setor` untuk transfer manual/offline, `Lihat Nota` untuk penyaluran keluar), menambah tombol `Muat Ulang Data`, dan memperjelas tombol `Periksa Ulang` -> **`Cek Keaslian Catatan`**.
-- `src/app/(public)/daftar-ukm/page.tsx` & `src/components/public/UkmRegistrationForm.tsx`: Mengganti penamaan role teknis `AUDITOR / Checker` & `TREASURER / Maker` di formulir menjadi `Ketua Organisasi (Penyetuju Pengeluaran)` dan `Bendahara Organisasi (Pencatat Dana)`.
-- `src/app/(public)/tentang/page.tsx`: Mengganti 6 kartu spesifikasi keamanan siber menjadi 6 poin komitmen amanah yang ramah pembaca awam, dilengkapi kotak rekening resmi dan tautan ke program & laporan dana.
-
-### E. Penyelarasan Panel Pengelola (`/admin` & `/admin/login`) serta Pembatasan Kewenangan Super Admin
-- `src/components/admin/LoginForm.tsx`, `src/components/admin/AdminDashboard.tsx`, `src/components/admin/AdminSecurityTabs.tsx`, `src/components/admin/OrgSettingsPanel.tsx`, `src/components/admin/UkmVerificationPanel.tsx`, `src/lib/db/settings.ts`:
-  - Menyelaraskan tampilan halaman masuk dan dashboard pengelola ke tema terang bergaya Open Collective (`#F7F8FA`, header putih bersih, kartu putih, aksen biru kobalt `#2563EB`, tombol pil) serta menghapus istilah teknis `(Maker)`, `(Checker)`, `Scrypt`, `RFC 6238`, dan `SHA-256` dari antarmuka pengelola.
-  - Saat `SUPER_ADMIN` login ke `/admin`, tab awal langsung diarahkan ke **`Verifikasi UKM Baru`** disertai kotak penjelasan peran pengawas.
-- **Pembatasan Wewenang Super Admin (Otonomi Kas UKM):**
-  - `src/app/api/admin/donations/[id]/action/route.ts`, `src/app/api/admin/disbursements/[id]/action/route.ts`, `src/app/api/admin/donations/route.ts`, `src/app/api/admin/disbursements/route.ts`, `src/app/api/admin/ledger/adjustment/route.ts`: Mengunci pencatatan & persetujuan kas harian UKM agar **hanya dapat dilakukan oleh Bendahara (`TREASURER`) dan Ketua (`AUDITOR`) UKM yang bersangkutan**. `SUPER_ADMIN` berperan sebagai pengawas lintas UKM (mode pantau, verifikasi legalitas pendaftaran UKM baru, manajemen akun/2FA, pengaturan platform, Audit Log global, serta menjeda program bermasalah) tanpa bisa menyetujui atau mencairkan dana UKM lain.
+3. **Commit `b5c61c3` — Hasil Audit Simulasi 2 & 3 (Otonomi Kas UKM & Penyelarasan UI Admin):**
+   - **Pembatasan Wewenang `SUPER_ADMIN`:** Super Admin tidak lagi dapat menginput, memverifikasi tahap 1, menolak, menyetujui transaksi kas harian UKM, ataupun mencatat penyesuaian kas UKM. Pengelolaan kas harian murni eksklusif **Bendahara (`TREASURER`)** dan **Ketua (`AUDITOR`)** UKM masing-masing.
+   - **Penyelarasan UI Admin:** Halaman `/admin/login` dan `/admin` beserta sub-panelnya diselaraskan ke gaya terang Open Collective, tab default `SUPER_ADMIN` diarahkan ke **`Verifikasi UKM Baru`**, serta istilah `(Maker)`, `(Checker)`, `Scrypt`, `RFC 6238`, dan `SHA-256` dihapus dari UI pengelola.
 
 ---
 
-## 3. Hal Penting untuk Demo, Penggunaan & Deploy
+## 2. Daftar Lengkap Perubahan File & Perilaku Terbaru
 
-1. **Penyesuaian Label di Panduan Simulasi:**
-   - Pada dokumen `panduan simulasi/PANDUAN_SIMULASI_LIVE_WEBSITE.md`, beberapa nama tombol/menu lama kini tampil sebagai berikut:
-     - `Buku Kas Live` / `Transparansi Dana` -> **`Laporan Dana`** (`/transparansi`)
-     - `Daftarkan Organisasi` -> **`Daftarkan UKM`** (`/daftar-ukm`)
-     - `Lihat Bukti Nota` / `Bukti Gateway` -> **`Lihat Nota`** / **`Tanda Terima`**
-     - `Simulasikan Pembayaran Sukses (Webhook HMAC-SHA512)` -> **`Simulasikan Pembayaran Berhasil`**
-   - Alur kerja, endpoint API, dan fungsi verifikasi tetap sama persis.
-2. **Konfigurasi Database Netlify vs Lokal:**
-   - File `prisma/schema.prisma` tetap memakai `provider = "postgresql"` sesuai kebutuhan produksi Netlify DB. **Jangan menimpa atau meng-commit perubahan ke `sqlite`** saat mendorong kode ke GitHub.
-   - File `.env` lokal tidak ikut di-commit (terkecuali dari git).
-3. **Verifikasi Sebelum Push (Terobservasi pada 11 Desember 2026):**
-   - `npx prisma generate` — sukses.
-   - `npx tsc --noEmit` — sukses (0 error).
-   - `npx next build` — sukses (`Compiled successfully`, typechecking & linting lolos, `Generating static pages (12/12)` tanpa error).
+### A. Tampilan Global, Navigasi & Utilitas
+- `src/app/layout.tsx` & `src/app/globals.css`: Tema dasar `#F7F8FA`, kelas `.oc-card` dan `.oc-card-hover`, metadata publik lugas. *(Tanpa font eksternal CDN karena CSP ketat di `next.config.ts`).*
+- `src/components/layout/Navbar.tsx`: Menu utama -> **`Beranda`** (`/`), **`Laporan Dana`** (`/transparansi`), **`Cek Donasi`** (`/cek-donasi`), **`Daftarkan UKM`** (`/daftar-ukm`), **`Tentang Kami`** (`/tentang`), CTA **`Mulai Berdonasi`** (`/#program`) dan **`Masuk Pengelola`** (`/admin/login`).
+- `src/components/layout/Footer.tsx`: Menampilkan rekening resmi & kontak (`contactEmail`, `contactAddress`) dengan 3 lencana non-teknis (`Rekening Resmi Lembaga`, `Nota Penyaluran Terbuka`, `Privasi Donatur Terjaga`).
+- `src/lib/utils/format.ts`: `formatDateTimeId` dan `formatShortDateId` kini memaksa `timeZone: "Asia/Jakarta"`.
+- `src/lib/db/settings.ts`: Jabatan penandatangan default diubah menjadi `Bendahara Umum Aliansi` dan `Ketua / Pengawas Aliansi`. *(Catatan: jika Netlify Blobs key `org-profile` sudah terisi nilai lama di produksi, LPJ tetap menormalkan teks `(Maker)`/`(Checker)` secara otomatis saat dirender).*
+
+### B. Halaman & Komponen Publik
+- `src/app/(public)/page.tsx`: Hero terang dengan kartu **Catatan Dana Bersama**, 4 langkah *Cara Kerja Donasi Terbuka* (menjelaskan perbedaan pembayaran otomatis langsung tercatat vs transfer manual diverifikasi pengurus), kartu program, dan feed aktivitas terbaru.
+- `src/components/public/CampaignBanner.tsx` & `src/components/public/CampaignCard.tsx`: Badge `Audit SHA-256` -> `Terverifikasi Resmi`; tata letak kartu program disederhanakan.
+- `src/app/(public)/program/[slug]/page.tsx`: Scroll independen form kanan, inisial anonim `HA` -> `AN`, tampilan `Anonim`, tautan `Lihat Laporan Dana`, serta entri donasi Payment Gateway lama tanpa `proofUrl` (mis. `DON-2026-GW003`) tetap diberi tautan `Lihat Tanda Terima` ke `/cek-donasi?code=...`.
+- `src/components/public/DonationForm.tsx` & `src/app/api/public/donations/route.ts`: Label `Anonim`, nama wajib diisi bila tidak anonim, tombol `Salin` & `Buka Kuitansi`, simpan riwayat ke `localStorage`, tombol simulator menjadi `Simulasikan Pembayaran Berhasil`.
+- `src/lib/security/gateway-receipt.ts`: SVG slip otomatis gateway bebas jargon kriptografi.
+- `src/app/(public)/transparansi/page.tsx`, `src/components/public/TransparencyExplorer.tsx`, & `src/components/public/ProofModal.tsx`:
+  - Seluruh transaksi `Payment Gateway` membuka modal **Tanda Terima Donasi Digital** (`Tanda Terima`), transaksi manual/offline membuka `proofUrl` (`Bukti Setor`), dan penyaluran membuka `proofUrl` (`Lihat Nota`).
+  - Tombol baru `Muat Ulang Data` (`router.refresh()`); tombol cek hash bernama `Cek Keaslian Catatan`; detail hash di balik `Detail Keaslian` / `<details>`.
+- `src/app/(public)/transparansi/lpj/page.tsx` & `src/components/public/LpjToolbar.tsx`: 1 dropdown cakupan LPJ terstruktur + QR berisi URL live LPJ.
+- `src/app/(public)/cek-donasi/page.tsx` & `src/components/public/DonationLookup.tsx`: Pintasan kode terakhir dari `localStorage`, tombol `Salin`, normalisasi tampilan `Anonim`.
+- `src/app/(public)/daftar-ukm/page.tsx`, `src/components/public/UkmRegistrationForm.tsx`, & `src/app/(public)/tentang/page.tsx`: Bahasa ramah awam dan 6 komitmen amanah.
+- `src/lib/db/bootstrap.ts`: Seed `DON-2026-GW002` menggunakan `donorDisplayName: "Anonim"`.
+
+### C. API Admin & Panel Pengelola (`/admin` & `/admin/login`)
+- **Kontrak Hak Akses Backend Terbaru (Wajib Dipertahankan):**
+  - `POST /api/admin/donations` (input donasi offline): hanya **`TREASURER`**
+  - `POST /api/admin/disbursements` (ajukan penyaluran): hanya **`TREASURER`**
+  - `POST /api/admin/donations/[id]/action`: `VERIFY_STAGE_1` hanya **`TREASURER`**, `APPROVE` hanya **`AUDITOR`**, `REJECT` hanya **`TREASURER` / `AUDITOR`** (`SUPER_ADMIN` diblokir `403`).
+  - `POST /api/admin/disbursements/[id]/action`: hanya **`AUDITOR`** (`SUPER_ADMIN` diblokir `403`).
+  - `POST /api/admin/ledger/adjustment`: hanya **`AUDITOR`** (`SUPER_ADMIN` diblokir `403`).
+  - `GET /api/admin/*` & `POST /api/admin/ukm-registrations/[id]/review` & `/api/admin/users` & `/api/admin/settings` & `PATCH /api/admin/campaigns`: **`SUPER_ADMIN`** tetap berwenang penuh untuk pengawasan lintas UKM, verifikasi pendaftaran UKM, manajemen akun/2FA, pengaturan platform, dan menjeda program bermasalah.
+- **UI Panel Pengelola:** `LoginForm.tsx`, `AdminDashboard.tsx`, `AdminSecurityTabs.tsx`, `UkmVerificationPanel.tsx`, dan `OrgSettingsPanel.tsx` kini memakai gaya terang Open Collective (`#F7F8FA`, tombol biru kobalt) dan menampilkan pesan mode pantau (*read-only*) bagi `SUPER_ADMIN` pada tab transaksi UKM.
+
+---
+
+## 3. Aturan Wajib untuk Anggota Tim & AI Agent Lain
+
+Agar kode tidak mundur atau rusak saat diedit oleh anggota tim maupun AI Agent lain:
+
+1. **Jangan Kembalikan Jargon Teknis ke UI Publik/Admin:** Hindari memunculkan `SHA-256`, `AES-256`, `HMAC-SHA512`, `PCI-DSS`, `OWASP`, `Scrypt`, `Maker-Checker`, `Checker/Maker`, atau `Hamba Allah` di teks antarmuka. Gunakan istilah awam (`Anonim`, `Bendahara`, `Ketua`, `Tanda Terima`, `Detail Keaslian` dalam lipatan opsional).
+2. **Jangan Kembalikan Izin Approve Kas ke `SUPER_ADMIN`:** Pemisahan otonomi kas UKM merupakan keputusan audit agar Super Admin berperan murni sebagai pengawas/regulator kampus, bukan pengendali uang harian UKM.
+3. **Hormati CSP di `next.config.ts`:** `font-src 'self' data:` dan `script-src 'self' 'unsafe-inline'` melarang CDN eksternal (seperti Google Fonts CDN atau script eksternal) kecuali CSP sengaja diubah.
+4. **Jangan Commit Perubahan `prisma/schema.prisma` ke SQLite:** `prisma/schema.prisma` wajib tetap `provider = "postgresql"` agar auto-deploy Netlify DB berjalan mulus. Jika ingin tes lokal memakai SQLite, lakukan secara sementara di lokal tanpa men-commit perubahan skema.
+5. **Sinkronisasi Panduan Demo:** Panduan demo terbaru untuk presentasi tersimpan di luar repo pada `panduan simulasi/PANDUAN_SIMULASI_LIVE_WEBSITE.md` (termasuk *cheat sheet* Tanya-Jawab seputar QRIS vs Transfer Manual tanpa biaya potongan dan peran Super Admin).
+6. **Status Verifikasi Build Terakhir (11 Desember 2026):** `npx prisma generate`, `npx tsc --noEmit`, dan `npx next build` seluruhnya berjalan sukses dengan exit code `0`.
