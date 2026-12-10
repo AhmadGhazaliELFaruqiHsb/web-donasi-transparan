@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import QRCode from "qrcode";
 import { prisma } from "@/lib/db/prisma";
 import { getClientIp, writeAuditLog } from "@/lib/security/auth";
 import { encryptField, generateReferenceCode } from "@/lib/security/crypto";
@@ -146,6 +147,7 @@ export async function POST(request: NextRequest) {
 
     let snapRedirectUrl: string | null = null;
     let gatewayMode: "midtrans_snap" | "local_simulator" = "local_simulator";
+    let qrisQrDataUrl: string | null = null;
     if (isGateway && gatewayOrderId) {
       const origin = new URL(request.url).origin;
       const snap = await createMidtransSnapTransaction({
@@ -158,6 +160,16 @@ export async function POST(request: NextRequest) {
       });
       snapRedirectUrl = snap.redirectUrl;
       gatewayMode = snap.mode;
+
+      if (data.paymentMethod === "QRIS") {
+        const qrContent =
+          snapRedirectUrl ||
+          `PEDULI-KAMPUS-QRIS|ORDER:${gatewayOrderId}|REF:${referenceCode}|IDR:${data.amount}`;
+        qrisQrDataUrl = await QRCode.toDataURL(qrContent, {
+          width: 220,
+          margin: 2,
+        });
+      }
     }
 
     await writeAuditLog({
@@ -191,6 +203,7 @@ export async function POST(request: NextRequest) {
           sandboxMode: (process.env.MIDTRANS_MODE || "sandbox") === "sandbox",
           gatewayMode,
           snapRedirectUrl,
+          qrisQrDataUrl,
         },
       },
       { status: 201 }

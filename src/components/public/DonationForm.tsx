@@ -38,6 +38,7 @@ interface CreatedDonationResult {
   sandboxMode: boolean;
   gatewayMode?: "midtrans_snap" | "local_simulator";
   snapRedirectUrl?: string | null;
+  qrisQrDataUrl?: string | null;
 }
 
 export function DonationForm({
@@ -222,6 +223,24 @@ export function DonationForm({
           </div>
         )}
 
+        {result.qrisQrDataUrl && !settledInfo && (
+          <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50/60 p-4 text-center">
+            <p className="text-xs font-bold uppercase tracking-wide text-teal-900">
+              Kode QRIS Pembayaran ({formatRupiah(result.amount)})
+            </p>
+            <img
+              src={result.qrisQrDataUrl}
+              alt="QR Code QRIS Pembayaran"
+              className="mx-auto mt-3 h-48 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xs"
+            />
+            <p className="mt-2 text-[11px] leading-relaxed text-slate-600">
+              {result.snapRedirectUrl
+                ? "Pindai QR di atas atau klik tombol Midtrans Snap di bawah. Dana otomatis terverifikasi HMAC-SHA512 + Server-to-Server."
+                : "Pratinjau QRIS Mode Sandbox Lokal. Di produksi, pemindaian QRIS langsung diverifikasi 2 arah oleh server Midtrans sebelum dicatat ke Buku Kas."}
+            </p>
+          </div>
+        )}
+
         {result.channel === "GATEWAY" && !settledInfo && result.snapRedirectUrl && (
           <div className="mt-5 rounded-xl border border-teal-200 bg-teal-50 p-4">
             <p className="text-xs font-semibold uppercase tracking-wide text-teal-800">
@@ -280,6 +299,24 @@ export function DonationForm({
             </p>
             <p className="mt-1 break-all font-mono text-[11px] text-emerald-800">
               SHA-256 Hash: {settledInfo.entryHash}
+            </p>
+            <p className="mt-2 text-[11px] text-emerald-800">
+              Slip Bukti Settlement Digital otomatis sudah tersimpan dan dapat
+              diperiksa siapa saja di halaman{" "}
+              <a
+                href="/transparansi"
+                className="font-bold underline hover:text-emerald-950"
+              >
+                Transparansi Dana
+              </a>{" "}
+              atau{" "}
+              <a
+                href={`/cek-donasi?code=${encodeURIComponent(result.referenceCode)}`}
+                className="font-bold underline hover:text-emerald-950"
+              >
+                Cetak Kuitansi Ber-QR
+              </a>
+              .
             </p>
           </div>
         )}

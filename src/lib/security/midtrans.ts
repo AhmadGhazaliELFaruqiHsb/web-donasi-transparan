@@ -137,3 +137,79 @@ export async function createMidtransSnapTransaction(params: {
     redirectUrl: json.redirect_url ?? null,
   };
 }
+
+/**
+ * Verifikasi 2 arah (Server-to-Server Re-Check) langsung ke API Status Midtrans.
+ * Mencegah status "masuk" palsu jika ada upaya manipulasi webhook.
+ * Aktif penuh saat MIDTRANS_SERVER_KEY asli dikonfigurasi.
+ */
+export async function verifyMidtransStatusServerToServer(params: {
+  orderId: string;
+  expectedAmount: bigint;
+}): Promise<{
+  verified: boolean;
+  transactionId: string | null;
+  settlementTime: string | null;
+  status: string;
+  mode: "midtrans_live_check" | "local_sandbox_check";
+}> {
+  if (!hasRealMidtransKey()) {
+    return {
+      verified: true,
+      transactionId: `SBX-TX-${params.orderId}`,
+      settlementTime: new Date().toISOString(),
+      status: "settlement",
+      mode: "local_sandbox_check",
+    };
+  }
+
+  const isProd = (process.env.MIDTRANS_MODE || "sandbox") === "production";
+  const endpoint = isProd
+    ? `https://api.midtrans.com/v2/${encodeURIComponent(params.orderId)}/status`
+    : `https://api.sandbox.midtrans.com/v2/${encodeURIComponent(params.orderId)}/status`;
+
+  const authHeader = Buffer.from(`${getMidtransServerKey()}:`).toString(
+    "base64"
+  );
+
+  const res = await fetch(endpoint, {
+    method: "GET",
+    headers: {
+      Accept: "application/json",
+      Authorization: `Basic ${authHeader}`,
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    return {
+      verified: false,
+      transactionId: null,
+      settlementTime: null,
+      status: `http_${res.status}`,
+      mode: "midtrans_live_check",
+    };
+  }
+
+  const data = (await res.json()) as {
+    transaction_status?: string;
+    fraud_status?: string;
+    gross_amount?: string;
+    transaction_id?: string;
+    settlement_time?: string;
+  };
+
+  const txStatus = (data.transaction_status || "").toLowerCase();
+  const settled =
+    txStatus === "settlement" ||
+    (txStatus === "capture" && data.fraud_status !== "challenge");
+  const apiAmount = BigInt(Math.round(Number(data.gross_amount || 0)));
+
+  return {
+    verified: settled && apiAmount === params.expectedAmount,
+    transactionId: data.transaction_id ?? null,
+    settlementTime: data.settlement_time ?? null,
+    status: txStatus || "unknown",
+    mode: "midtrans_live_check",
+  };
+}

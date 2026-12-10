@@ -410,9 +410,13 @@ export function TransparencyExplorer({
                             <Eye className="h-3.5 w-3.5" /> Bukti
                           </button>
                         ) : (
-                          <span className="text-[11px] text-slate-400">
-                            Gateway Auto
-                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setModalItem(item)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
+                          >
+                            <ShieldCheck className="h-3.5 w-3.5" /> Bukti Gateway
+                          </button>
                         )}
                       </td>
                     </tr>
@@ -432,6 +436,17 @@ export function TransparencyExplorer({
         secondaryUrl={modalItem?.secondaryProofUrl ?? null}
         referenceCode={modalItem?.referenceCode}
         hash={modalItem?.entryHash}
+        gatewayInfo={
+          modalItem && !modalItem.proofUrl
+            ? {
+                actorDisplay: modalItem.actorDisplay,
+                campaignTitle: modalItem.campaignTitle,
+                channelOrCategory: modalItem.channelOrCategory,
+                amount: modalItem.amount,
+                recordedAt: modalItem.recordedAt,
+              }
+            : null
+        }
       />
     </div>
   );

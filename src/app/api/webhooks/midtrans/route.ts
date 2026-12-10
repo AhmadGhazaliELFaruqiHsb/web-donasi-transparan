@@ -3,7 +3,11 @@ import { prisma } from "@/lib/db/prisma";
 import { appendLedgerEntryTx } from "@/lib/db/ledger";
 import { sendDonationReceiptEmail } from "@/lib/notifications/email";
 import { writeAuditLog } from "@/lib/security/auth";
-import { verifyMidtransSignature } from "@/lib/security/midtrans";
+import { saveGatewaySettlementSlip } from "@/lib/security/gateway-receipt";
+import {
+  verifyMidtransSignature,
+  verifyMidtransStatusServerToServer,
+} from "@/lib/security/midtrans";
 import { midtransWebhookSchema } from "@/lib/validators/schemas";
 
 export async function POST(request: NextRequest) {
@@ -87,13 +91,48 @@ export async function POST(request: NextRequest) {
       (txStatus === "capture" && payload.fraud_status !== "challenge");
 
     if (isSettled) {
+      // Verifikasi 2 arah langsung ke server Midtrans (Server-to-Server Re-Check)
+      const s2s = await verifyMidtransStatusServerToServer({
+        orderId: payload.order_id,
+        expectedAmount: donation.amount,
+      });
+
+      if (!s2s.verified) {
+        await writeAuditLog({
+          actorName: "Midtrans Server-to-Server Guard",
+          actorRole: "WEBHOOK",
+          action: "REJECTED_UNVERIFIED_SETTLEMENT",
+          entityType: "DONATION",
+          entityId: donation.referenceCode,
+          metadata: { orderId: payload.order_id, apiStatus: s2s.status },
+        });
+        return NextResponse.json(
+          { error: "Verifikasi 2 arah Midtrans belum berstatus settlement." },
+          { status: 409 }
+        );
+      }
+
+      const settledAt = new Date();
+      const slip = await saveGatewaySettlementSlip({
+        referenceCode: donation.referenceCode,
+        gatewayOrderId: payload.order_id,
+        transactionId: s2s.transactionId || payload.order_id,
+        paymentMethod: donation.paymentMethod,
+        donorDisplayName: donation.donorDisplayName,
+        campaignTitle: donation.campaign.title,
+        amount: Number(donation.amount),
+        settledAt,
+        verificationMode: s2s.mode,
+      });
+
       const result = await prisma.$transaction(async (tx) => {
         const updated = await tx.donation.update({
           where: { id: donation.id },
           data: {
             gatewayStatus: txStatus,
+            proofUrl: slip.url,
             status: "APPROVED",
-            paidAt: new Date(),
+            paidAt: settledAt,
           },
         });
 
@@ -107,6 +146,8 @@ export async function POST(request: NextRequest) {
           actorDisplay: updated.donorDisplayName,
           channelOrCategory: "Payment Gateway (Otomatis)",
           amount: updated.amount,
+          proofUrl: slip.url,
+          recordedAt: settledAt,
         });
 
         return { updated, ledger };
