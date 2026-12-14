@@ -69,10 +69,10 @@ export function UkmRegistrationForm() {
           </p>
           <p className="mt-2 text-xs leading-relaxed text-slate-600">
             Pengelola platform akan memeriksa surat pengesahan organisasi, kartu
-            identitas Ketua &amp; Bendahara, serta buku tabungan rekening resmi
-            UKM. Setelah disetujui, akses panel untuk{" "}
-            <strong>Ketua Organisasi</strong> dan <strong>Bendahara</strong>{" "}
-            akan dikirimkan secara terpisah.
+            identitas kedua pengurus penanggung jawab, serta buku tabungan
+            rekening resmi UKM. Setelah disetujui, akses panel untuk{" "}
+            <strong>Pemeriksa / Penyetuju</strong> dan{" "}
+            <strong>Pencatat Dana</strong> akan dikirimkan secara terpisah.
           </p>
         </div>
 
@@ -211,7 +211,8 @@ export function UkmRegistrationForm() {
               className="mt-1 block w-full rounded-xl border border-slate-300 p-2 text-xs"
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              Wajib memuat nama Ketua &amp; Bendahara periode aktif.
+              Wajib memuat nama pengurus periode aktif (atau lengkapi Surat Mandat
+              jika didelegasikan ke PJ kegiatan).
             </p>
           </div>
           <div>
@@ -225,7 +226,7 @@ export function UkmRegistrationForm() {
               className="mt-1 block w-full rounded-xl border border-slate-300 p-2 text-xs"
             />
             <p className="mt-1 text-[11px] text-slate-500">
-              Mempercepat verifikasi jika ditandatangani Pembina UKM.
+              Mempercepat verifikasi atau penunjukan PJ/Sekretaris kegiatan.
             </p>
           </div>
         </div>
@@ -236,24 +237,25 @@ export function UkmRegistrationForm() {
         <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
           <UserCheck className="h-5 w-5 text-blue-600" />
           <h2 className="text-base font-bold text-slate-900">
-            3. Identitas Ketua &amp; Bendahara — Wajib 2 Orang Berbeda
+            3. Identitas Pemeriksa &amp; Pencatat Dana — Wajib 2 Orang Berbeda
           </h2>
         </div>
         <p className="mt-2 rounded-xl bg-blue-50 p-3 text-xs text-blue-900">
-          Untuk pengawasan bersama, NIM, email, dan nomor WhatsApp Ketua serta
-          Bendahara wajib berbeda. Foto kartu identitas disimpan privat dan tidak
-          pernah tampil ke publik.
+          Dapat diisi oleh Ketua/Bendahara UKM maupun Sekretaris/PJ Keuangan
+          yang diberi mandat kegiatan. Untuk pengawasan bersama, NIM, email,
+          dan nomor WhatsApp kedua orang tersebut wajib berbeda. Foto kartu
+          identitas disimpan privat dan tidak pernah tampil ke publik.
         </p>
 
         <div className="mt-4 grid gap-6 md:grid-cols-2">
-          {/* Ketua */}
+          {/* Pemeriksa / Penyetuju */}
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-blue-800">
-              A. Akun Ketua Organisasi (Penyetuju Pengeluaran)
+              A. Akun Pemeriksa / Penyetuju (Ketua / Koordinator)
             </h3>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Nama Lengkap Ketua (sesuai SK) *
+                Nama Lengkap Pemeriksa / Penyetuju *
               </label>
               <input
                 name="chairName"
@@ -263,7 +265,7 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                NIM Ketua *
+                NIM Pemeriksa / Penyetuju *
               </label>
               <input
                 name="chairNim"
@@ -273,19 +275,19 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Email Login Ketua *
+                Email Login Pemeriksa / Penyetuju *
               </label>
               <input
                 name="chairEmail"
                 type="email"
                 required
-                placeholder="ketua.ukm@kampus.ac.id"
+                placeholder="pemeriksa.ukm@kampus.ac.id"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                No. WhatsApp Ketua (untuk konfirmasi) *
+                No. WhatsApp Pemeriksa (untuk konfirmasi) *
               </label>
               <input
                 name="chairPhone"
@@ -296,7 +298,7 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Upload Foto KTM Ketua (Privat, JPG/PNG/PDF) *
+                Upload Foto KTM Pemeriksa (Privat, JPG/PNG/PDF) *
               </label>
               <input
                 name="chairKtm"
@@ -308,14 +310,14 @@ export function UkmRegistrationForm() {
             </div>
           </div>
 
-          {/* Bendahara */}
+          {/* Pencatat Dana */}
           <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-sm">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-800">
-              B. Akun Bendahara Organisasi (Pencatat Dana)
+              B. Akun Pencatat Dana (Bendahara / PJ Keuangan)
             </h3>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Nama Lengkap Bendahara (sesuai SK) *
+                Nama Lengkap Pencatat Dana *
               </label>
               <input
                 name="treasurerName"
@@ -325,7 +327,7 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                NIM Bendahara *
+                NIM Pencatat Dana *
               </label>
               <input
                 name="treasurerNim"
@@ -335,19 +337,19 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Email Login Bendahara *
+                Email Login Pencatat Dana *
               </label>
               <input
                 name="treasurerEmail"
                 type="email"
                 required
-                placeholder="bendahara.ukm@kampus.ac.id"
+                placeholder="pencatat.ukm@kampus.ac.id"
                 className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
               />
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                No. WhatsApp Bendahara *
+                No. WhatsApp Pencatat Dana *
               </label>
               <input
                 name="treasurerPhone"
@@ -358,7 +360,7 @@ export function UkmRegistrationForm() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700">
-                Upload Foto KTM Bendahara (Privat, JPG/PNG/PDF) *
+                Upload Foto KTM Pencatat Dana (Privat, JPG/PNG/PDF) *
               </label>
               <input
                 name="treasurerKtm"

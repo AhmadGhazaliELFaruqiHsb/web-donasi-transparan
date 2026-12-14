@@ -206,8 +206,8 @@ export function UkmVerificationPanel({
           </h3>
           <p className="mt-1 text-xs text-blue-900">
             Serahkan kredensial di bawah secara <strong>terpisah</strong> kepada
-            Ketua dan Bendahara UKM. Kata sandi &amp; QR ini hanya tampil satu
-            kali ini.
+            Pemeriksa dan Pencatat Dana UKM. Kata sandi &amp; QR ini hanya
+            tampil satu kali ini.
           </p>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             {[approvedCreds.chair, approvedCreds.treasurer].map((c) => (
@@ -243,9 +243,9 @@ export function UkmVerificationPanel({
           Antrean Verifikasi Pendaftaran UKM Baru
         </h2>
         <p className="mt-1 text-xs text-slate-500">
-          Periksa kesesuaian nama pada SK Kepengurusan, KTM Ketua &amp;
-          Bendahara, dan Buku Tabungan. Disarankan konfirmasi via WhatsApp
-          sebelum menyetujui.
+          Periksa kesesuaian nama pada SK Kepengurusan / Surat Mandat, KTM kedua
+          pengurus penanggung jawab, dan Buku Tabungan. Disarankan konfirmasi
+          via WhatsApp sebelum menyetujui.
         </p>
 
         {loading ? (
@@ -298,7 +298,7 @@ export function UkmVerificationPanel({
                 <div className="mt-4 grid gap-3 rounded-xl bg-slate-50 p-4 text-xs md:grid-cols-3">
                   <div>
                     <p className="font-bold text-blue-700">
-                      Ketua UKM (Penyetuju Pengeluaran)
+                      Pemeriksa / Penyetuju
                     </p>
                     <p className="mt-0.5 font-semibold text-slate-900">
                       {reg.chairName} (NIM {reg.chairNim})
@@ -310,7 +310,7 @@ export function UkmVerificationPanel({
                   </div>
                   <div>
                     <p className="font-bold text-amber-800">
-                      Bendahara UKM (Pencatat Dana)
+                      Pencatat Dana
                     </p>
                     <p className="mt-0.5 font-semibold text-slate-900">
                       {reg.treasurerName} (NIM {reg.treasurerNim})
@@ -341,8 +341,8 @@ export function UkmVerificationPanel({
                   <div className="flex flex-wrap gap-2">
                     {[
                       { label: "Cek SK Kampus", url: reg.skDocumentUrl },
-                      { label: "Cek KTM Ketua", url: reg.chairKtmUrl },
-                      { label: "Cek KTM Bendahara", url: reg.treasurerKtmUrl },
+                      { label: "Cek KTM Pemeriksa", url: reg.chairKtmUrl },
+                      { label: "Cek KTM Pencatat", url: reg.treasurerKtmUrl },
                       { label: "Cek Buku Tabungan", url: reg.bankBookUrl },
                       ...(reg.mandateLetterUrl
                         ? [
@@ -379,7 +379,7 @@ export function UkmVerificationPanel({
                         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700"
                       >
                         <CheckCircle2 className="h-4 w-4" /> Setujui &amp; Buat
-                        Akun Ketua + Bendahara
+                        Akun Pengelola
                       </button>
                       <button
                         type="button"
@@ -422,7 +422,7 @@ export function UkmVerificationPanel({
                 {org.bankName} &middot; {org.bankAccount}
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
-                Ketua: {org.chairName} &middot; Bendahara: {org.treasurerName}
+                Pemeriksa: {org.chairName} &middot; Pencatat: {org.treasurerName}
               </p>
               <p className="mt-2 border-t border-slate-200 pt-2 font-semibold text-slate-700">
                 {org.campaignCount} program &middot; {org.userCount} akun

@@ -361,9 +361,9 @@ export function DonationForm({
 
         {result.channel === "MANUAL_TRANSFER" && (
           <div className="mt-5 rounded-xl border border-sky-200 bg-sky-50 p-4 text-xs leading-relaxed text-sky-900">
-            Bukti transfer Anda berhasil dikirim. Bendahara akan mencocokkan
-            mutasi rekening lalu Ketua menyetujuinya agar donasi Anda tampil di
-            Laporan Dana Terbuka.
+            Bukti transfer Anda berhasil dikirim. Pencatat Dana akan mencocokkan
+            mutasi rekening lalu Pemeriksa menyetujuinya agar donasi Anda tampil
+            di Laporan Dana Terbuka.
           </div>
         )}
 

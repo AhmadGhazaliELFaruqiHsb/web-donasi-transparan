@@ -194,7 +194,7 @@ export function TransparencyExplorer({
             {formatRupiah(summary.totalOut)}
           </p>
           <p className="mt-1 text-xs text-slate-500">
-            Disertai foto nota &amp; persetujuan Ketua
+            Disertai foto nota &amp; persetujuan Pemeriksa
           </p>
         </div>
 

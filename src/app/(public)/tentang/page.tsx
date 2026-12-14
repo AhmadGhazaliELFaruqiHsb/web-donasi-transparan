@@ -21,8 +21,8 @@ const COMMITMENTS = [
   },
   {
     icon: Users,
-    title: "2. Pengawasan Bersama Ketua & Bendahara",
-    desc: "Pencatatan pengeluaran tidak boleh dilakukan satu orang sendirian. Setiap penyaluran yang diajukan Bendahara harus diperiksa dan disetujui terlebih dahulu oleh Ketua Organisasi.",
+    title: "2. Pengawasan Bersama Dua Pengurus (Pencatat & Pemeriksa)",
+    desc: "Pencatatan pengeluaran tidak boleh dilakukan satu orang sendirian. Setiap penyaluran yang diajukan Pencatat Dana (Bendahara/PJ Keuangan) harus diperiksa dan disetujui terlebih dahulu oleh Pemeriksa / Penyetuju (Ketua/Koordinator).",
   },
   {
     icon: ReceiptText,

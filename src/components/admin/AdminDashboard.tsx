@@ -196,7 +196,7 @@ export function AdminDashboard({
         action === "APPROVE"
           ? "Donasi disetujui dan resmi dicatat di Laporan Dana Terbuka!"
           : action === "VERIFY_STAGE_1"
-            ? "Pemeriksaan Tahap 1 (Bendahara) berhasil. Menunggu persetujuan Ketua Organisasi."
+            ? "Pemeriksaan Tahap 1 (Pencatat Dana) berhasil. Menunggu persetujuan Pemeriksa."
             : "Donasi ditolak dan tercatat pada Audit Log.",
     });
     await loadAll();
@@ -226,7 +226,7 @@ export function AdminDashboard({
       type: "ok",
       text:
         action === "APPROVE"
-          ? "Penyaluran disetujui Ketua dan otomatis dipublikasikan ke Laporan Dana!"
+          ? "Penyaluran disetujui Pemeriksa dan otomatis dipublikasikan ke Laporan Dana!"
           : "Pengajuan penyaluran ditolak.",
     });
     await loadAll();
@@ -247,7 +247,7 @@ export function AdminDashboard({
       e.currentTarget.reset();
       setFeedback({
         type: "ok",
-        text: `Donasi offline ${json.donation.referenceCode} tercatat (Tahap 1). Silakan minta Ketua Organisasi menyetujui agar masuk Laporan Dana.`,
+        text: `Donasi offline ${json.donation.referenceCode} tercatat (Tahap 1). Silakan minta Pemeriksa Organisasi menyetujui agar masuk Laporan Dana.`,
       });
       setTab("donations");
       await loadAll();
@@ -277,7 +277,7 @@ export function AdminDashboard({
       e.currentTarget.reset();
       setFeedback({
         type: "ok",
-        text: `Pengajuan penyaluran ${json.disbursement.referenceCode} dibuat. Wajib disetujui Ketua Organisasi sebelum dipublikasikan.`,
+        text: `Pengajuan penyaluran ${json.disbursement.referenceCode} dibuat. Wajib disetujui Pemeriksa sebelum dipublikasikan.`,
       });
       await loadAll();
     } catch (err) {
@@ -372,8 +372,8 @@ export function AdminDashboard({
     user.role === "SUPER_ADMIN"
       ? "Super Admin Kampus (Pengawas)"
       : user.role === "AUDITOR"
-        ? "Ketua Organisasi"
-        : "Bendahara Organisasi";
+        ? "Pemeriksa / Penyetuju"
+        : "Pencatat Dana";
 
   const adminTabs =
     user.role === "SUPER_ADMIN"
@@ -516,7 +516,7 @@ export function AdminDashboard({
             memverifikasi legalitas pendaftaran UKM baru, mengelola akun
             pengurus &amp; pengaturan platform, serta memantau Audit Log. Demi
             otonomi UKM, persetujuan dana masuk/keluar harian tetap menjadi hak
-            eksklusif <strong>Bendahara &amp; Ketua UKM</strong> masing-masing.
+            eksklusif <strong>Pencatat Dana &amp; Pemeriksa UKM</strong> masing-masing.
           </div>
         )}
 
@@ -573,9 +573,10 @@ export function AdminDashboard({
                     Antrean &amp; Riwayat Verifikasi Donasi Masuk
                   </h2>
                   <p className="text-xs text-slate-500">
-                    Alur Dua Pengurus: Transfer manual dicek Bendahara (Tahap
-                    1), lalu disetujui Ketua Organisasi (Tahap 2) agar tampil di
-                    Laporan Dana. Pembayaran QRIS/VA tercatat otomatis.
+                    Alur Dua Pengurus: Transfer manual dicek Pencatat Dana
+                    (Tahap 1), lalu disetujui Pemeriksa / Penyetuju (Tahap 2)
+                    agar tampil di Laporan Dana. Pembayaran QRIS/VA tercatat
+                    otomatis.
                   </p>
                 </div>
                 <div className="overflow-x-auto">
@@ -683,7 +684,7 @@ export function AdminDashboard({
                                     className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-40"
                                   >
                                     {isSelfMaker
-                                      ? "Menunggu Ketua"
+                                      ? "Menunggu Pemeriksa"
                                       : "Setujui ke Laporan Dana"}
                                   </button>
                                 )}
@@ -725,7 +726,7 @@ export function AdminDashboard({
                     </h2>
                     <p className="mt-1 text-xs text-slate-500">
                       Wajib melampirkan bukti nota/kwitansi atau bukti transfer.
-                      Pengajuan akan diperiksa dan disetujui Ketua Organisasi
+                      Pengajuan akan diperiksa dan disetujui Pemeriksa
                       sebelum tampil ke publik.
                     </p>
 
@@ -843,7 +844,7 @@ export function AdminDashboard({
                       >
                         {submitting
                           ? "Mengunggah..."
-                          : "Kirim ke Antrean Persetujuan Ketua"}
+                          : "Kirim ke Antrean Persetujuan Pemeriksa"}
                       </button>
                     </div>
                   </form>
@@ -941,7 +942,7 @@ export function AdminDashboard({
                                   >
                                     <CheckCircle2 className="h-3.5 w-3.5" />
                                     {isSelf
-                                      ? "Menunggu Ketua Organisasi"
+                                      ? "Menunggu Pemeriksa Lain"
                                       : "Setujui & Publikasikan"}
                                   </button>
                                   <button
@@ -977,14 +978,14 @@ export function AdminDashboard({
                 <p className="mt-1 text-xs text-slate-500">
                   Untuk kotak donasi fisik, penggalangan dana kelas, atau acara
                   amal. Wajib lampirkan berita acara / foto perhitungan dan akan
-                  masuk antrean persetujuan Ketua Organisasi.
+                  masuk antrean persetujuan Pemeriksa.
                 </p>
 
                 {!canMake ? (
                   <p className="mt-4 rounded-xl bg-amber-50 p-4 text-xs font-medium text-amber-800">
                     Akun Anda berperan sebagai <strong>{roleDisplayLabel}</strong>.
                     Pencatatan donasi offline khusus dilakukan oleh{" "}
-                    <strong>Bendahara Organisasi</strong> agar pengawasan dua
+                    <strong>Pencatat Dana</strong> agar pengawasan dua
                     pengurus tetap terjaga.
                   </p>
                 ) : (
@@ -1062,7 +1063,7 @@ export function AdminDashboard({
                     >
                       {submitting
                         ? "Menyimpan..."
-                        : "Catat & Kirim untuk Persetujuan Ketua"}
+                        : "Catat & Kirim untuk Persetujuan Pemeriksa"}
                     </button>
                   </form>
                 )}
@@ -1125,7 +1126,7 @@ export function AdminDashboard({
                   </p>
                 {!canManageCampaign ? (
                   <p className="mt-4 rounded-xl bg-amber-50 p-4 text-xs text-amber-800">
-                    Hanya Bendahara UKM atau Super Admin yang dapat membuat
+                    Hanya Pencatat Dana UKM atau Super Admin yang dapat membuat
                     program donasi baru.
                   </p>
                 ) : (

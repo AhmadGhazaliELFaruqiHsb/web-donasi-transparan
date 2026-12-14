@@ -13,10 +13,12 @@ export default function DaftarUkmPage() {
         <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
           Setiap organisasi mahasiswa yang terverifikasi dokumen resminya akan
           mendapatkan halaman penggalangan dana dan laporan kas tersendiri.
-          Pengelolaan dijalankan bersama oleh{" "}
-          <strong className="text-slate-800">Ketua Organisasi</strong> dan{" "}
-          <strong className="text-slate-800">Bendahara</strong> agar saling
-          mengawasi dan menjaga kepercayaan donatur.
+          Pengelolaan dijalankan bersama oleh dua pengurus berbeda:{" "}
+          <strong className="text-slate-800">Pencatat Dana</strong> (misalnya
+          Bendahara atau PJ Keuangan) dan{" "}
+          <strong className="text-slate-800">Pemeriksa / Penyetuju</strong>{" "}
+          (misalnya Ketua, Sekretaris, atau Koordinator Kegiatan) agar saling
+          mengawasi tanpa menumpuk beban di satu orang saja.
         </p>
       </div>
 

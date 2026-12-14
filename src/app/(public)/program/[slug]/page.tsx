@@ -192,7 +192,7 @@ export default async function CampaignDetailPage({
                   Linimasa Kabar Penyaluran Dana
                 </h2>
                 <p className="text-xs text-slate-500">
-                  Setiap pencairan disetujui Ketua dan disertai bukti nota
+                  Setiap pencairan disetujui Pemeriksa dan disertai bukti nota
                   resmi.
                 </p>
               </div>
@@ -231,7 +231,7 @@ export default async function CampaignDetailPage({
                         <span>
                           Disahkan oleh:{" "}
                           <strong className="text-slate-700">
-                            {dis.approvedBy?.name || "Ketua Organisasi"}
+                            {dis.approvedBy?.name || "Pemeriksa Organisasi"}
                           </strong>{" "}
                           ({dis.referenceCode})
                         </span>

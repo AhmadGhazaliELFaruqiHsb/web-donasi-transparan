@@ -20,27 +20,27 @@ const DEMO_ACCOUNTS = [
     pass: "SuperAdmin#2026",
   },
   {
-    label: "BEM Universitas — Bendahara",
+    label: "BEM Universitas — Pencatat Dana (Bendahara)",
     email: "bendahara@kampus.ac.id",
     pass: "Bendahara#2026",
   },
   {
-    label: "BEM Universitas — Ketua",
+    label: "BEM Universitas — Pemeriksa / Penyetuju (Ketua)",
     email: "auditor@kampus.ac.id",
     pass: "Auditor#2026",
   },
   {
-    label: "UKM KSR PMI — Bendahara",
+    label: "UKM KSR PMI — Pencatat Dana (Bendahara)",
     email: "bendahara.ksr@kampus.ac.id",
     pass: "KsrBendahara#2026",
   },
   {
-    label: "UKM KSR PMI — Ketua",
+    label: "UKM KSR PMI — Pemeriksa / Penyetuju (Ketua)",
     email: "ketua.ksr@kampus.ac.id",
     pass: "KsrKetua#2026",
   },
   {
-    label: "UKM Penalaran & Riset — Ketua",
+    label: "UKM Penalaran & Riset — Pemeriksa / Penyetuju",
     email: "ketua.riset@kampus.ac.id",
     pass: "RisetKetua#2026",
   },
@@ -220,7 +220,7 @@ export function LoginForm() {
             <p className="mt-1 text-xs leading-relaxed text-slate-500">
               Pilih salah satu akun untuk mencoba pembagian tugas{" "}
               <strong className="text-slate-700">
-                Bendahara, Ketua, dan Super Admin
+                Pencatat Dana, Pemeriksa / Penyetuju, dan Super Admin
               </strong>
               . Panel bantuan ini otomatis hilang bila mode demo dimatikan.
             </p>

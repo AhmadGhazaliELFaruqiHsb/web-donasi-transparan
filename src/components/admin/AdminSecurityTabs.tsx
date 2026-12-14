@@ -219,8 +219,8 @@ export function AdminUsersPanel({ currentUser }: { currentUser: SessionUser }) {
               onChange={(e) => setSelectedRole(e.target.value)}
               className="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2"
             >
-              <option value="TREASURER">Bendahara UKM (Pencatat Dana)</option>
-              <option value="AUDITOR">Ketua UKM (Penyetuju Pengeluaran)</option>
+              <option value="TREASURER">Pencatat Dana (Bendahara / PJ Keuangan)</option>
+              <option value="AUDITOR">Pemeriksa / Penyetuju (Ketua / Koordinator)</option>
               <option value="SUPER_ADMIN">Super Admin Kampus (Pengawas)</option>
             </select>
           </div>
@@ -385,7 +385,7 @@ export function LedgerAdjustmentPanel({
   if (currentUser.role !== "AUDITOR") {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
-        Hanya <strong>Ketua Organisasi (UKM)</strong> yang berwenang mencatat
+        Hanya <strong>Pemeriksa / Penyetuju (UKM)</strong> yang berwenang mencatat
         entri koreksi resmi pada laporan dana organisasi miliknya (Super Admin
         tidak mengintervensi kas internal UKM).
       </div>

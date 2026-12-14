@@ -100,13 +100,13 @@ export default async function LpjResmiPage({
     ? selectedOrg.treasurerName
     : settings.treasurerSignerName;
   const treasurerTitle = selectedOrg
-    ? `Bendahara ${selectedOrg.shortName}`
+    ? `Pencatat Dana (${selectedOrg.shortName})`
     : cleanRoleTitle(settings.treasurerSignerTitle);
   const chairSigner = selectedOrg
     ? selectedOrg.chairName
     : settings.auditorSignerName;
   const chairTitle = selectedOrg
-    ? `Ketua ${selectedOrg.shortName}`
+    ? `Pemeriksa / Penyetuju (${selectedOrg.shortName})`
     : cleanRoleTitle(settings.auditorSignerTitle);
 
   // Breakdown dana masuk per jalur
@@ -398,7 +398,7 @@ export default async function LpjResmiPage({
                       <td className="px-3 py-2.5 text-slate-600">
                         <div>Diajukan: {dis.createdBy.name}</div>
                         <div>
-                          Disetujui: {dis.approvedBy?.name || "Ketua / Pengawas"}
+                          Disetujui: {dis.approvedBy?.name || "Pemeriksa / Penyetuju"}
                         </div>
                       </td>
                       <td className="tabular-nums whitespace-nowrap px-3 py-2.5 text-right font-bold text-rose-700">
@@ -417,7 +417,7 @@ export default async function LpjResmiPage({
           <p className="text-xs leading-relaxed text-slate-600">
             Demikian Laporan Pertanggungjawaban ini disusun otomatis dari
             catatan keuangan terbuka yang terkunci berurutan dan disetujui oleh
-            dua pengurus berbeda (Bendahara &amp; Ketua). Masyarakat dapat
+            dua pengurus berbeda (Pencatat Dana &amp; Pemeriksa/Penyetuju). Masyarakat dapat
             memeriksa foto nota asli kapan saja melalui halaman{" "}
             <strong className="font-mono">/transparansi</strong>.
           </p>
